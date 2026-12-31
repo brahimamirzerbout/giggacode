@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "giggacode-files",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "dev": {
+      "name": "giggacode-dev-files",
+      "account_id": "d8e944f537ceef3f06a5bd3aec1d7a53",
+      "vars": { "STAGE": "dev" },
+      "routes": [{ "pattern": "dev.giggacode.ai/files/*", "zone_name": "dev.giggacode.ai" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "giggacode-dev-files" }],
+    },
+    "production": {
+      "name": "giggacode-production-files",
+      "vars": { "STAGE": "production" },
+      "routes": [{ "pattern": "giggacode.ai/files/*", "zone_name": "giggacode.ai" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "giggacode-production-files" }],
+    },
+  },
+}

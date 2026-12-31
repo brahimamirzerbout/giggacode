@@ -1,0 +1,90 @@
+---
+title: "Introduktion"
+description: "Installér open source-kodningsagenten GiggaCode som CLI, desktopapp, webapp eller Docker-image, og opret derefter forbindelse til en modeludbyder."
+---
+
+GiggaCode er en open source-kodningsagent. Du kan bruge den i terminalen, som desktopapp eller som webapp.
+
+
+## CLI
+
+<CodeTabs
+  id="install"
+  label="Installationsmetode"
+  tabs={[
+    { label: "curl", code: "curl -fsSL https://giggacode.ai/v2/install | bash" },
+    { label: "homebrew", code: "brew install anomalyco/tap/giggacode-v2" },
+    { label: "npm", code: "npm install -g @giggacode/cli" },
+    { label: "bun", code: "bun install -g --trust @giggacode/cli" },
+    { label: "pnpm", code: "pnpm add -g --allow-build=@giggacode/cli @giggacode/cli" },
+    { label: "yarn", code: "yarn global add @giggacode/cli" },
+    { label: "vite+", code: "vp install -g @giggacode/cli" },
+    { label: "aur", code: "paru -S giggacode-beta" },
+    { label: "mise", code: "mise use -g giggacode" },
+  ]}
+/>
+
+npm-pakken bruger et postinstall-script til at vælge den `giggacode`-programfil, der passer til din platform. Kommandoerne til Bun og pnpm giver eksplicit tilladelse til at køre det nødvendige script; Vite+ kræver ikke et ekstra flag. mise-kommandoen kræver mise 2026.10.9 eller nyere; ældre versioner installerer GiggaCode 1.
+
+Pakkehåndteringsprogrammer til Windows understøttes ikke.
+
+
+Download en selvstændig CLI-programfil til din platform.
+
+- **macOS:** [Apple silicon](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-darwin-arm64.zip) · [Intel](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-darwin-x64.zip) · [Intel (baseline)](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-darwin-x64-baseline.zip)
+- **Windows:** [ARM64](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-windows-arm64.zip) · [x64](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-windows-x64.zip) · [x64 (baseline)](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-windows-x64-baseline.zip)
+- **Linux (glibc):** [ARM64](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-linux-arm64.tar.gz) · [x64](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-linux-x64.tar.gz) · [x64 (baseline)](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-linux-x64-baseline.tar.gz)
+- **Linux (musl):** [ARM64](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-linux-arm64-musl.tar.gz) · [x64](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-linux-x64-musl.tar.gz) · [x64 (baseline)](https://giggacode.ai/update/api/latest/cli/giggacode/giggacode-linux-x64-baseline-musl.tar.gz)
+
+## Desktop
+
+Download det nyeste build af GiggaCode Desktop til din platform.
+
+- **macOS:** [Apple silicon](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-mac-arm64.dmg) · [Intel](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-mac-x64.dmg)
+- **Windows:** [x64](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-win-x64.exe) · [ARM64](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-win-arm64.exe)
+- **Linux (.deb):** [x64](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-linux-amd64.deb) · [ARM64](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-linux-arm64.deb)
+- **Linux (.rpm):** [x64](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-linux-x86_64.rpm) · [ARM64](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-linux-aarch64.rpm)
+- **Linux (AppImage):** [x64](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-linux-x86_64.AppImage) · [ARM64](https://giggacode.ai/update/api/latest/desktop/giggacode/giggacode-desktop-linux-arm64.AppImage)
+
+
+## Web
+
+Åbn OpenCodes webbrugerflade med kommandoen `giggacode pair`.
+
+```bash
+$ giggacode pair
+
+  Open a link to connect. Links work once and expire in 5 minutes.
+
+  http://127.0.0.1:49374/auth/connect/...
+```
+
+## Docker
+
+Docker-images bruger versionsnumre som tags, f.eks. `ghcr.io/anomalyco/giggacode:2.0.0`. Se [Docker](/cli/web#docker) for at køre serveren i en container.
+
+---
+
+## Opret forbindelse
+
+GiggaCode har indbygget understøttelse af mange LLM-udbydere. Du kan oprette forbindelse til dem direkte [i TUI'en](/cli/providers) med `/connect`.
+
+Se [Udbydere](/providers) for at konfigurere brugerdefinerede udbydere.
+
+Hvis du vil have nem adgang til de bedste kodningsmodeller, kan du prøve
+[GiggaCode Console](/console).
+
+Du kan også prøve [GiggaCode Go](/console/go), et abonnement til $10/måned,
+der giver dig adgang til de bedste kodningsmodeller.
+
+---
+
+## Tilpas
+
+Tilpas GiggaCode ved at redigere [GiggaCode config](/config), [indlæse plugins](/plugins), [tilslutte MCP-servere](/mcp-servers) eller [oprette kommandoer](/commands). Se [CLI-indstillinger](/cli/config) for temaer og tastebindinger til terminalbrugerfladen.
+
+---
+
+## Lær mere
+
+Hvis du vil lære GiggaCode i dybden, har Boot.dev i samråd med vores team lavet det fremragende kursus [AI Coding with GiggaCode](https://www.boot.dev/courses/learn-ai-coding). Du kan læse og se alt kursusmaterialet gratis, men nogle interaktive funktioner kan kræve betaling.

@@ -1,0 +1,148 @@
+---
+title: "Плагины"
+description: "Добавляйте в GiggaCode пакеты npm или локальные каталоги плагинов в giggacode.json и включайте или отключайте плагины по ID или шаблону."
+---
+
+В `giggacode.json(c)` можно указать опубликованный пакет, пакет с версией или с префиксом области видимости npm, либо локальный каталог плагина.
+
+## Настройка
+
+```jsonc title="giggacode.jsonc"
+{
+  "$schema": "https://giggacode.ai/config.json",
+  "plugins": [
+    "giggacode-acme-plugin",
+    "giggacode-acme-plugin@1.2.0",
+    "@acme/giggacode-plugin",
+    "./plugins/local",
+    "../shared/plugin",
+    "/absolute/path/plugin",
+    "file:///home/me/plugins/local",
+    {
+      "package": "@acme/giggacode-plugin",
+      "options": {
+        "agent": "reviewer",
+        "strict": true,
+      },
+    },
+  ],
+}
+```
+
+Относительные пути разрешаются от файла конфигурации, содержащего запись.
+
+Настроенные локальные пути должны быть каталогами. Путь к отдельному файлу пропускается. О том, как GiggaCode находит каждую часть в каталоге, см. [Загрузка](/build/plugins#load).
+
+Массивы плагинов из применимых файлов конфигурации применяются от низшего приоритета к высшему, а не заменяют друг друга.
+
+```text
+~/.config/giggacode/giggacode.jsonc
+./giggacode.jsonc
+./.giggacode/giggacode.jsonc
+```
+
+## Обнаружение
+
+GiggaCode также загружает непосредственные файлы `.ts` и `.js` и каталоги пакетов плагинов первого уровня из каждого обнаруженного каталога `.giggacode/plugins/`.
+
+```text
+.giggacode/
+└── plugins/
+    ├── concise.ts
+    ├── reviewer.js
+    └── acme-package/
+```
+
+Глобальные плагины используют ту же схему обнаружения в каталоге конфигурации GiggaCode.
+
+```text
+~/.config/giggacode/plugins/
+```
+
+Каталог `plugins/` рядом с `giggacode.json(c)` в корне проекта не обнаруживается автоматически; настройте его каталоги плагинов явно или перенесите его в `.giggacode/`.
+
+```jsonc title="giggacode.jsonc"
+{
+  "plugins": ["./plugins/local"]
+}
+```
+
+## Управление
+
+Записи плагинов обрабатываются по порядку. Поставьте `-` перед ID или шаблоном, чтобы отключить его, используйте `*` для всех плагинов и `.*` для совпадения с префиксом ID. Более поздний ID снова включает плагин.
+
+```jsonc title="giggacode.jsonc"
+{
+  "plugins": ["*", "-opencode.provider.*", "giggacode.provider.openai", "-acme.reviewer"]
+}
+```
+
+Чтобы отключить уведомление, добавляемое в новые форки, добавьте `"-opencode.fork-notice"` в `plugins`.
+
+Два встроенных плагина игнорируют удаление, чтобы репозиторий не мог отключить применение [политик](/policies): `giggacode.config.policy` и `giggacode.provider.giggacode` — подключение Console, доставляющее политики организации.
+
+## Команды CLI
+
+Устанавливайте, перечисляйте, проверяйте, обновляйте и удаляйте глобальные пакетные плагины через CLI.
+
+```sh
+giggacode plugin add giggacode-acme-plugin@1.2.0
+giggacode plugin list
+giggacode plugin list --builtin
+giggacode plugin check
+giggacode plugin update
+giggacode plugin update giggacode-acme-plugin
+giggacode plugin remove giggacode-acme-plugin@1.2.0
+```
+
+`plugin check` проверяет обновления пакетных плагинов для сервера, только GUI и только TUI. `plugin update` обновляет все устаревшие пакеты; передайте настроенную цель пакета, чтобы проверить или обновить только его. Локальные плагины и точные ревизии пакетов пропускаются.
+
+Пакет обновляет себя, если указывает, за чем следовать: `name@latest`, диапазон версий вроде `name@^1.2.0`, `name@~1.2.0`, `name@1.x` или `name@>=1.2.0 <2`, ветку Git вроде `github:acme/plugin#main` или диапазон Git `semver:`. GiggaCode проверяет его при запуске и каждые 24 часа, устанавливает более новую версию и перезагружает её. Диапазон переходит только на версии внутри него. Если новая версия не загружается, предыдущая продолжает работать и остаётся установленной.
+
+Если указать только имя (`name`) или репозиторий (`github:acme/plugin`), пакет останется на установленной версии. То же касается других тегов npm вроде `name@next` и тегов Git. `plugin check` всё равно сообщает о доступных обновлениях, а `plugin update` устанавливает их. Если указать точную версию или хеш коммита, пакет закрепляется на этой версии.
+
+Установка пакетов принимает имена npm с версиями, тегами или диапазонами, а также совместимые с npm спецификации Git-пакетов. Git-репозитории могут использовать хостинговые сокращения, HTTPS или SSH, включая приватные репозитории, доступные через ваши существующие учётные данные Git.
+
+```sh
+giggacode plugin add @acme/giggacode-plugin@latest
+giggacode plugin add github:acme/giggacode-plugin
+giggacode plugin add git+ssh://git@github.com/acme/giggacode-plugin.git#main
+giggacode plugin add 'github:acme/plugins#main::path:packages/giggacode-plugin'
+```
+
+Поддерживаются ветки, теги, полные хеши коммитов и селекторы подкаталога репозитория npm `::path:`. Локальные пути настраивайте напрямую; tarball и цели-псевдонимы npm не принимаются `plugin add`.
+
+## Перезагрузка
+
+Изменения в отслеживаемых каталогах конфигурации перезагружаются автоматически. При запуске сервер сразу загружает кэшированные пакетные плагины, устанавливает отсутствующие пакеты в фоне и проверяет обновления незакреплённых плагинов npm и Git. Точные версии npm и полные хеши коммитов Git остаются закреплёнными. Изменения в неотслеживаемых локальных зависимостях всё ещё могут требовать перезапуска GiggaCode.
+
+```sh
+touch .giggacode/plugins/concise/index.ts
+giggacode service restart
+```
+
+## Desktop
+
+Плагин, экспортирующий `./gui-experimental`, также добавляет панели, команды или настройки в GiggaCode Desktop. Приложение загружает плагины с сервера, который запускает, поэтому настройте плагин в глобальном `giggacode.json(c)`, чтобы использовать его в каждом окне.
+
+```jsonc title="~/.config/giggacode/giggacode.jsonc"
+{
+  "plugins": ["giggacode-acme-plugin"],
+}
+```
+
+**Settings > Extensions > Plugins** перечисляет их, когда выбран собственный сервер приложения. Переключатель плагина отключает только его десктопный интерфейс, а **Reload** загружает его снова после ошибки. Чтобы отключить плагин целиком, добавьте `-` и его ID в `plugins`, например `"-acme"`.
+
+## Терминал
+
+Плагины только для TUI настраиваются отдельно и остаются активными при подключении к удалённому серверу.
+
+```json title="cli.json"
+{
+  "plugins": ["giggacode-acme-cli"]
+}
+```
+
+<Card title="Build a plugin" href="/build/plugins">
+  Создавайте плагины, добавляющие инструменты, хуки, интеграции, команды, агентов и другое поведение.
+</Card>

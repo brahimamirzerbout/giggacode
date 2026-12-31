@@ -1,0 +1,19 @@
+[package]
+name = "giggacode-feature-dictation"
+version = "0.0.1"
+description = "Hex voice dictation state machine, presence watcher, and composer toolbar controls for GiggaCode (Rune)"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+harness-log = { path = "../../crates/harness-log" }
+hex-client = { path = "../../crates/hex-client" }
+notify = "8"
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+
+[lints]
+workspace = true

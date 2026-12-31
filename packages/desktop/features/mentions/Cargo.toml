@@ -1,0 +1,20 @@
+[package]
+name = "giggacode-feature-mentions"
+version = "0.0.1"
+description = "Composer @ mentions popover, search state machine, badges, session chips, and wire encoding for GiggaCode (Rune)"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-kit = { path = "../../crates/giggacode-kit" }
+giggacode-search = { path = "../../crates/giggacode-search" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+rune-theme-opencode.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

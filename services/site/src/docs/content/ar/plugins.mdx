@@ -1,0 +1,172 @@
+---
+title: "الملحقات"
+description: "أضف حزم npm أو مجلدات ملحقات محلية إلى GiggaCode في giggacode.json، وفعّل الملحقات أو عطّلها بالمعرّف أو بأحرف البدل."
+---
+
+أضف حزمًا منشورة أو حزمًا بإصدارات أو حزمًا بنطاق أو مجلدات ملحقات محلية إلى `giggacode.json(c)`.
+
+## الإعداد
+
+```jsonc title="giggacode.jsonc"
+{
+  "$schema": "https://giggacode.ai/config.json",
+  "plugins": [
+    "giggacode-acme-plugin",
+    "giggacode-acme-plugin@1.2.0",
+    "@acme/giggacode-plugin",
+    "./plugins/local",
+    "../shared/plugin",
+    "/absolute/path/plugin",
+    "file:///home/me/plugins/local",
+    {
+      "package": "@acme/giggacode-plugin",
+      "options": {
+        "agent": "reviewer",
+        "strict": true,
+      },
+    },
+  ],
+}
+```
+
+تُفسَّر المسارات النسبية انطلاقًا من ملف الإعدادات الذي يتضمن الإدخال.
+
+ويجب أن تكون المسارات المحلية المضبوطة مجلدات. ويُتخطى المسار إلى ملف واحد. راجع [التحميل](/build/plugins#load)
+لطريقة عثور GiggaCode على كل جزء في مجلد.
+
+وتُطبَّق مصفوفات الملحقات من ملفات الإعداد المنطبقة من الأقل أسبقية إلى الأعلى بدل أن يحل أحدها
+محل الآخر.
+
+```text
+~/.config/giggacode/giggacode.jsonc
+./giggacode.jsonc
+./.giggacode/giggacode.jsonc
+```
+
+## الاكتشاف
+
+ويحمّل GiggaCode أيضًا ملفات `.ts` و`.js` المباشرة ومجلدات حزم الملحقات المباشرة من كل مجلد
+`.giggacode/plugins/` مكتشف.
+
+```text
+.giggacode/
+└── plugins/
+    ├── concise.ts
+    ├── reviewer.js
+    └── acme-package/
+```
+
+يبحث GiggaCode عن الملحقات العامة وفق البنية نفسها داخل مجلد GiggaCode config.
+
+```text
+~/.config/giggacode/plugins/
+```
+
+ولا يُكتشف مجلد `plugins/` بجانب `giggacode.json(c)` في جذر المشروع تلقائيًا؛ فاضبط مجلدات
+ملحقاته صراحةً أو انقله تحت `.giggacode/`.
+
+```jsonc title="giggacode.jsonc"
+{
+  "plugins": ["./plugins/local"]
+}
+```
+
+## التحكم
+
+تُعالج إدخالات الملحقات بالترتيب. وأضف البادئة `-` إلى معرّف أو حرف بدل لتعطيله، واستخدم `*` لكل الملحقات،
+و`.*` لمطابقة بادئة معرّف. ويعيد معرّف لاحق تفعيل ملحق.
+
+```jsonc title="giggacode.jsonc"
+{
+  "plugins": ["*", "-opencode.provider.*", "giggacode.provider.openai", "-acme.reviewer"]
+}
+```
+
+ولتعطيل الإشعار المضاف إلى التفرعات الجديدة، أضف `"-opencode.fork-notice"` إلى `plugins`.
+
+ويتجاهل ملحقان مدمجان الإزالة حتى لا يستطيع مستودع إيقاف فرض
+[السياسة](/policies): `giggacode.config.policy` و
+`giggacode.provider.giggacode`، وهو اتصال Console الذي يسلّم سياسة
+المؤسسة.
+
+## الإدارة
+
+ثبّت ملحقات الحزم العامة أو اسردها أو تحقق منها أو حدّثها أو أزلها بـCLI.
+
+```sh
+giggacode plugin add giggacode-acme-plugin@1.2.0
+giggacode plugin list
+giggacode plugin list --builtin
+giggacode plugin check
+giggacode plugin update
+giggacode plugin update giggacode-acme-plugin
+giggacode plugin remove giggacode-acme-plugin@1.2.0
+```
+
+ويتحقق `plugin check` من تحديثات ملحقات الحزم الخاصة بالخادم وبواجهة GUI وواجهة TUI وحدها. ويحدّث `plugin update` كل حزمة قديمة؛
+ومرّر هدف حزمة مضبوطًا لفحص تلك الحزمة أو تحديثها وحدها. وتُتخطى الملحقات المحلية ومراجعات الحزم
+المحدّدة.
+
+وتحدّث الحزمة نفسها عندما تسمّي ما تتبعه: `name@latest`، أو نطاق إصدار مثل `name@^1.2.0`
+أو `name@~1.2.0` أو `name@1.x` أو `name@>=1.2.0 <2`، أو فرع Git مثل `github:acme/plugin#main`، أو نطاق
+`semver:` في Git. ويتحقق منها GiggaCode عند بدء التشغيل وكل 24 ساعة، ويثبّت إصدارًا أحدث، ويعيد تحميله. ولا ينتقل النطاق إلا إلى الإصدارات
+داخله. وإذا فشل تحميل الإصدار الجديد، يستمر السابق في العمل ويبقى مثبّتًا.
+
+أما الاسم المجرد (`name`) أو المستودع (`github:acme/plugin`) فيبقى على الإصدار الذي ثبّته. وكذلك وسوم npm الأخرى مثل
+`name@next` ووسوم Git. ويظل `plugin check` يفيد بتحديثاتها ويثبّتها `plugin update`. والإصدارات الدقيقة و
+تجزئات Commit مثبّتة.
+
+ويقبل تثبيت الحزم أسماء npm بإصدارات أو وسوم أو نطاقات، إضافة إلى مواصفات حزم Git المتوافقة مع npm.
+ويمكن لمستودعات Git استخدام اختصارات المضيفين أو HTTPS أو SSH، بما في ذلك المستودعات الخاصة المتاحة عبر
+بيانات اعتماد Git لديك.
+
+```sh
+giggacode plugin add @acme/giggacode-plugin@latest
+giggacode plugin add github:acme/giggacode-plugin
+giggacode plugin add git+ssh://git@github.com/acme/giggacode-plugin.git#main
+giggacode plugin add 'github:acme/plugins#main::path:packages/giggacode-plugin'
+```
+
+وتُدعم الفروع والوسوم وتجزئات Commit الكاملة ومحدّدات المجلد الفرعي `::path:` في npm. واضبط
+المسارات المحلية مباشرةً؛ ولا يقبل `plugin add` أهداف ملفات tarball ولا أسماء npm المستعارة.
+
+## إعادة التحميل
+
+تُعاد التغييرات في مجلدات الإعداد المراقبة تلقائيًا. ويحمّل بدء الخادم ملحقات الحزم المخزّنة مؤقتًا فورًا،
+ويثبّت الحزم المفقودة في الخلفية، ويتحقق من ملحقات npm وGit غير المثبّتة بحثًا عن تحديثات. وتبقى إصدارات npm الدقيقة
+وتجزئات Git الكاملة مثبّتة. وقد تتطلب التغييرات في التبعيات المحلية غير المراقبة
+إعادة تشغيل GiggaCode مع ذلك.
+
+```sh
+touch .giggacode/plugins/concise/index.ts
+giggacode service restart
+```
+
+## سطح المكتب
+
+والملحق الذي يصدّر `./gui-experimental` يضيف أيضًا لوحات أو أوامر أو إعدادات إلى GiggaCode Desktop. ويحمّل التطبيق
+الملحقات من الخادم الذي يشغّله، فاضبط الملحق في `giggacode.json(c)` العام لاستخدامه في كل نافذة.
+
+```jsonc title="~/.config/giggacode/giggacode.jsonc"
+{
+  "plugins": ["giggacode-acme-plugin"],
+}
+```
+
+ويسردها **Settings > Extensions > Plugins** عندما يكون خادم التطبيق نفسه مختارًا. ومفتاح الملحق يوقف
+واجهته في سطح المكتب وحدها، ويعيد **Reload** تحميله بعد فشل. ولإيقاف الملحق كاملًا، أضف `-` ومعرّفه إلى
+`plugins`، مثلًا `"-acme"`.
+
+## الطرفية
+
+تُضبط ملحقات TUI وحدها منفصلة وتبقى نشطة عند الاتصال بخادم بعيد.
+
+```json title="cli.json"
+{
+  "plugins": ["giggacode-acme-cli"]
+}
+```
+
+<Card title="Build a plugin" href="/build/plugins">
+  أنشئ ملحقات تضيف أدوات وخطافات وتكاملات وأوامر ووكلاء وسلوكًا آخر.
+</Card>

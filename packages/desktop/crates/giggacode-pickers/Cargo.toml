@@ -1,0 +1,23 @@
+[package]
+name = "giggacode-pickers"
+version = "0.0.1"
+description = "Embeddable GiggaCode composer agent, model, preset, effort, speed, and project pickers for Rune apps"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+giggacode-i18n = { path = "../giggacode-i18n" }
+giggacode-kit = { path = "../giggacode-kit" }
+giggacode-search = { path = "../giggacode-search" }
+giggacode-ui = { path = "../giggacode-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-knobs.workspace = true
+rune-theme-opencode.workspace = true
+rustc-hash.workspace = true
+serde = "1"
+serde_json.workspace = true
+
+[lints]
+workspace = true

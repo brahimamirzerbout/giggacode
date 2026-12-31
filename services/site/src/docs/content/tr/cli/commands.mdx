@@ -1,0 +1,634 @@
+---
+title: "CLI komutları"
+description: "giggacode komut satırı için referans."
+---
+
+Her komut, tüm bayrak listesi için `--help` kabul eder, örneğin `giggacode run --help`. Sunucuya dayanan bazı komutlar özel bir sunucu çalıştırmak için `--standalone` veya belirli bir sunucuyu hedeflemek için `--server <url>` kabul eder; desteklenen bayraklar için komutun yardımına bakın.
+
+## run
+
+Etkileşimli arayüzü açmadan bir mesaj gönderir ve yanıtı yazdırır.
+
+```bash
+$ giggacode run "Explain this repository"
+```
+
+### CI
+
+CI'da sağlayıcı API anahtarını gizli değer olarak verin. Anahtarın özel sunucuya ulaşması için bağımsız modu kullanın.
+Örneğin bu GitHub Actions işi, çalışma dizinine alınan depoyu inceler:
+
+```yaml
+name: GiggaCode review
+on: [pull_request]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global @giggacode/cli
+      - run: giggacode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository for correctness and summarize any issues."
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+```
+
+Bir model seçin.
+
+```bash
+$ giggacode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+```
+
+Son oturumu sürdürün.
+
+```bash
+$ giggacode run --continue "Now handle the expired case"
+```
+
+Betikler için satır sonuyla ayrılmış JSON üretin.
+
+```bash
+$ giggacode run --format json "List the TODO comments"
+```
+
+Mesaja dosya ekleyin.
+
+```bash
+$ giggacode run --file src/server.ts --file src/client.ts "Review these for bugs"
+```
+
+Belirli bir agent ile çalıştırın.
+
+```bash
+$ giggacode run --agent build "Fix the failing test"
+```
+
+Belirli bir oturumu sürdürün.
+
+```bash
+$ giggacode run --session ses_4f2a1c "Check edge cases"
+```
+
+Açıkça reddedilmeyen izinleri otomatik onaylayın.
+
+```bash
+$ giggacode run --auto "Fix the failing test"
+```
+
+Oturumu arşivlenmiş olarak oluşturun; böylece betik veya CI çalışmaları oturum listelerinin ve gelen kutusunun dışında kalır. Oturum yine de vardır: `giggacode session list` onu içerir ve kimliğiyle açabilirsiniz.
+
+```bash
+$ giggacode run --archived "Review this diff"
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode run --help
+```
+
+## mini
+
+Tam ekran TUI yerine minimal etkileşimli arayüzü başlatır.
+
+```bash
+$ giggacode mini
+```
+
+Son oturumu sürdürün.
+
+```bash
+$ giggacode mini --continue
+```
+
+Bir model ve başlangıç promptuyla başlayın.
+
+```bash
+$ giggacode mini --model anthropic/claude-sonnet-5-5 --prompt "Summarize this repository"
+```
+
+Belirli bir oturumu sürdürün.
+
+```bash
+$ giggacode mini --session ses_4f2a1c
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode mini --help
+```
+
+## session
+
+Oturumları yönetir.
+
+```bash
+$ giggacode session list
+```
+
+Listeyi sınırlayın ve JSON yazdırın.
+
+```bash
+$ giggacode session list --max-count 20 --format json
+```
+
+Bir oturumu ve alt oturumlarını silin.
+
+```bash
+$ giggacode session delete ses_9c1b08
+```
+
+Oturum verilerini JSON olarak dışa aktarın.
+
+```bash
+$ giggacode session export ses_4f2a1c
+```
+
+Dışa aktarırken hassas konuşma dökümü ve dosya verilerini gizleyin.
+
+```bash
+$ giggacode session export ses_4f2a1c --sanitize
+```
+
+Oturum verilerini bir JSON dosyasından veya URL'den içe aktarın.
+
+```bash
+$ giggacode session import session.json
+```
+
+Belirli bir dizine içe aktarın.
+
+```bash
+$ giggacode session import session.json --directory ~/code/project
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode session --help
+```
+
+## auth
+
+AI sağlayıcılarını ve kimlik bilgilerini yönetir.
+
+```bash
+$ giggacode auth list
+```
+
+Bunları JSON olarak listeleyin.
+
+```bash
+$ giggacode auth list --format json
+```
+
+Bir sağlayıcıda oturum açın.
+
+```bash
+$ giggacode auth login anthropic
+```
+
+Belirli bir kimlik doğrulama yöntemiyle oturum açın.
+
+```bash
+$ giggacode auth login anthropic --method key
+```
+
+Kaydedilmiş bir hesabın oturumunu kapatın.
+
+```bash
+$ giggacode auth logout anthropic work
+```
+
+Bir entegrasyon için etkin hesabı değiştirin.
+
+```bash
+$ giggacode auth switch anthropic work
+```
+
+Kaydedilmiş kimlik bilgilerini dışa aktarın ve başka bir makinede içe aktarın. Dosya gizli değerler içerir.
+
+```bash
+$ giggacode auth export anthropic > credentials.json
+$ giggacode auth import credentials.json
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode auth --help
+```
+
+## models
+
+Kullanılabilir her modeli listeler.
+
+```bash
+$ giggacode models
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode models --help
+```
+
+## mcp
+
+MCP (Model Context Protocol) sunucularını yönetir.
+
+```bash
+$ giggacode mcp list
+```
+
+Uzak bir sunucu ekleyin.
+
+```bash
+$ giggacode mcp add context7 --url https://mcp.context7.com/mcp
+```
+
+Genel yapılandırmaya yerel bir sunucu ekleyin.
+
+```bash
+$ giggacode mcp add everything --global -- npx -y @modelcontextprotocol/server-everything
+```
+
+Bir ortam değişkeniyle yerel bir sunucu ekleyin.
+
+```bash
+$ giggacode mcp add everything --env LOG_LEVEL=debug -- npx -y @modelcontextprotocol/server-everything
+```
+
+Bir başlıkla uzak bir sunucu ekleyin.
+
+```bash
+$ giggacode mcp add context7 --url https://mcp.context7.com/mcp --header CONTEXT7_API_KEY=secret
+```
+
+OAuth destekli uzak bir sunucuda kimlik doğrulayın.
+
+```bash
+$ giggacode mcp auth sentry
+```
+
+Bir sunucu için saklanan OAuth kimlik bilgilerini kaldırın.
+
+```bash
+$ giggacode mcp logout sentry
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode mcp --help
+```
+
+## plugin
+
+Eklentileri yönetir.
+
+```bash
+$ giggacode plugin list
+```
+
+Yerleşik sunucu eklentilerini dahil edin.
+
+```bash
+$ giggacode plugin list --builtin
+```
+
+Bir eklenti kurun ve genel yapılandırmaya ekleyin.
+
+```bash
+$ giggacode plugin add @example/giggacode-tui
+```
+
+Paket eklentilerini güncellemeler için denetleyin.
+
+```bash
+$ giggacode plugin check
+```
+
+Paket eklentilerini güncelleyin.
+
+```bash
+$ giggacode plugin update
+```
+
+Genel yapılandırmadan bir eklenti kaldırın.
+
+```bash
+$ giggacode plugin remove @example/giggacode-tui
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode plugin --help
+```
+
+## stats
+
+Paylaşılabilir kullanım istatistiklerini gösterir.
+
+```bash
+$ giggacode stats
+```
+
+Son 7 günü gösterin.
+
+```bash
+$ giggacode stats --days 7
+```
+
+Model kullanımını gösterin.
+
+```bash
+$ giggacode stats --models
+```
+
+Maliyet ve token ayrıntılarını gösterin.
+
+```bash
+$ giggacode stats --cost
+```
+
+Rapor yerine JSON yazdırın.
+
+```bash
+$ giggacode stats --json
+```
+
+Yalnızca geçerli projeyi gösterin.
+
+```bash
+$ giggacode stats --project .
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode stats --help
+```
+
+## serve
+
+API ve web sunucusunu başlatır. Bkz. [Web](/cli/web).
+
+```bash
+$ giggacode serve
+```
+
+Sunucuyu tüm ağ arayüzlerinde sabit bir portta dinleyecek şekilde başlatın.
+
+```bash
+$ giggacode serve --hostname 0.0.0.0 --port 4096
+```
+
+Başka bir kaynaktaki tarayıcı istemcisine izin verin.
+
+```bash
+$ giggacode serve --cors https://app.example.com
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode serve --help
+```
+
+## pair
+
+Bir tarayıcıyı veya uygulamayı sunucuda oturum açtıran tek kullanımlık bağlantıları ve ilkinin bir QR kodunu yazdırır.
+Bağlantılar 5 dakika sonra sona erer ve bir kez çalışır.
+
+```bash
+$ giggacode pair
+```
+
+Bağlantılarda harici bir URL kullanın.
+
+```bash
+$ giggacode pair --url https://dev.example.com
+```
+
+Bir OpenTunnel uzak adresi üzerinden her yerden eşleştirin. Bu, sunucuyu internete açar; bu nedenle uzak erişimi ilk
+etkinleştirdiğinde bunu açıklar ve kabul etmenizi ister. Bkz. [Uzak erişim](/cli/web#remote-access).
+
+```bash
+$ giggacode pair --remote
+```
+
+İstem göstermeden kabul edin; örneğin terminali olmayan bir betikte.
+
+```bash
+$ giggacode pair --remote --yes
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode pair --help
+```
+
+## service
+
+Arka plan sunucusunu yönetir. Bkz. [Web](/cli/web).
+
+```bash
+$ giggacode service start
+```
+
+Yeniden başlatın.
+
+```bash
+$ giggacode service restart
+```
+
+Durumunu gösterin.
+
+```bash
+$ giggacode service status
+```
+
+Durdurun.
+
+```bash
+$ giggacode service stop
+```
+
+Bir ayarı okuyun.
+
+```bash
+$ giggacode service get hostname
+```
+
+Bir ayar belirleyin.
+
+```bash
+$ giggacode service set hostname 0.0.0.0
+```
+
+Ek bir CORS kaynağına izin verin.
+
+```bash
+$ giggacode service set cors https://app.example.com
+```
+
+Sunucu sürecine bir ortam değişkeni iletin.
+
+```bash
+$ giggacode service set env GIGGACODE_LOG_LEVEL DEBUG
+```
+
+Bir ayarı varsayılanına sıfırlayın.
+
+```bash
+$ giggacode service unset hostname
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode service --help
+```
+
+## reload
+
+Sunucuyu yeniden başlatmadan yapılandırmayı yeniden yükler. Çalışan oturumlar bir sonraki adımdan itibaren yeniden yüklenen hizmetleri kullanır.
+
+```bash
+$ giggacode reload
+```
+
+## api
+
+Çalışan sunucuya bir istek yapar.
+
+```bash
+$ giggacode api GET /api/session
+```
+
+Bir sorgu parametresiyle bir işlem kimliği çağırın.
+
+```bash
+$ giggacode api session.list --param limit=10
+```
+
+Bir JSON gövdesi gönderin.
+
+```bash
+$ giggacode api session.create --data '{"title": "New session"}'
+```
+
+Bir istek başlığı ekleyin.
+
+```bash
+$ giggacode api GET /api/session -H "accept: application/json"
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode api --help
+```
+
+## acp
+
+Düzenleyici entegrasyonları için stdin ve stdout üzerinden bir Agent Client Protocol sunucusu başlatır. İstemci bağlantıyı kapatana kadar çalışır.
+
+```bash
+$ giggacode acp
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode acp --help
+```
+
+## debug
+
+Hata ayıklama ve sorun giderme araçları sunar.
+
+```bash
+$ giggacode debug agents
+```
+
+Yapılandırma kaynaklarını listeleyin.
+
+```bash
+$ giggacode debug config
+```
+
+Çalışan arka plan sunucusunun bir heap anlık görüntüsünü yazın ve yolunu yazdırın.
+
+```bash
+$ giggacode debug heap-dump
+```
+
+Anlık görüntüyü seçtiğiniz bir dizine yazın.
+
+```bash
+$ giggacode debug heap-dump --directory ./snapshots
+```
+
+Genel yolları gösterin.
+
+```bash
+$ giggacode debug paths
+```
+
+Tek bir yolu yazdırın.
+
+```bash
+$ giggacode debug paths db
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode debug --help
+```
+
+## upgrade
+
+GiggaCode'u en son veya belirli bir sürüme yükseltir. Takma ad: `update`.
+
+```bash
+$ giggacode upgrade
+```
+
+Belirli bir paket yöneticisiyle belirli bir sürüme yükseltin.
+
+```bash
+$ giggacode upgrade 2.0.21 --method bun
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode upgrade --help
+```
+
+## uninstall
+
+Arka plan hizmetlerini durdurur, genel önbelleği kaldırır ve GiggaCode'u kaldırır. Oturum verileri, yapılandırma ve
+durum kaldırılmaz.
+
+```bash
+$ giggacode uninstall
+```
+
+Nelerin kaldırılacağını önizleyin.
+
+```bash
+$ giggacode uninstall --dry-run
+```
+
+Tüm alt komutları ve bayrakları görüntüleyin.
+
+```bash
+$ giggacode uninstall --help
+```

@@ -1,0 +1,21 @@
+[package]
+name = "giggacode-drive"
+description = "The simulation UI endpoint, GIGGACODE_DRIVE (H.4)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+log.workspace = true
+giggacode-api-types.workspace = true
+giggacode-util.workspace = true
+opentui.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Only for its re-exported synchronous `tungstenite`; the endpoint runs on plain threads.
+tokio-tungstenite.workspace = true

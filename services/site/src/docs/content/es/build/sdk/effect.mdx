@@ -1,0 +1,102 @@
+---
+title: "SDK de Effect"
+description: "Aloja GiggaCode en un programa de Effect con @giggacode/sdk/effect, el SDK integrado nativo de Effect."
+---
+
+`@giggacode/sdk/effect` es el SDK integrado nativo de Effect. Las operaciones devuelven Effects y Streams tipados, y cerrar
+el Scope al que pertenece el host libera el router, los servicios de Location, las fibras y los registros de plugins.
+
+```sh
+bun add @giggacode/sdk effect@4.0.1
+```
+
+## Crear un host
+
+Crea el host dentro de `Effect.scoped` y luego usa sus grupos de API generados o el alias `sessions`.
+
+```ts
+import { AbsolutePath, Location, GiggaCode } from "@giggacode/sdk/effect"
+import { Effect } from "effect"
+
+const program = Effect.scoped(
+  Effect.gen(function* () {
+    const giggacode = yield* GiggaCode.create()
+    const session = yield* giggacode.sessions.create({
+      location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
+    })
+    yield* giggacode.sessions.prompt({
+      sessionID: session.id,
+      text: "Review the current changes",
+    })
+    return session
+  }),
+)
+
+const session = await Effect.runPromise(program)
+```
+
+El host integrado usa los mismos valores de esquema, errores declarados, opciones de solicitud y Streams que
+`@giggacode/client/effect`.
+
+```ts
+const info = yield* giggacode.server.info()
+const sessions = yield* giggacode.sessions.list()
+```
+
+## Transmitir eventos
+
+Los endpoints de streaming devuelven valores `Stream` de Effect. Para ejecutar los consumidores en segundo plano,
+lánzalos en fibras separadas dentro del Scope del host.
+
+```ts
+import { Effect, Stream } from "effect"
+
+yield* giggacode.events.subscribe().pipe(
+  Stream.runForEach((event) => Effect.logInfo("GiggaCode event", { type: event.type })),
+  Effect.forkScoped,
+)
+```
+
+## Personalizar
+
+Personaliza tu instancia de GiggaCode registrando plugins de Effect. Usa el host integrado
+para personalizar agentes, modelos, herramientas y otro comportamiento:
+
+```ts
+import { Plugin } from "@giggacode/plugin/effect"
+import { Effect } from "effect"
+
+const plugin = Plugin.define({
+  id: "customize-agent",
+  effect: (ctx) =>
+    Effect.gen(function* () {
+      const agent = ctx.agent
+      yield* agent.transform((agents) => {
+        agents.update("build", (agent) => {
+          agent.description = "Builds features and fixes bugs for our team"
+        })
+      })
+    }),
+})
+
+yield* giggacode.plugin(plugin)
+```
+
+Consulta la [documentación completa de plugins de Effect](/build/plugins/effect) para los hooks, las
+transformaciones, las herramientas y el contexto completo de plugins.
+
+## Layer
+
+Usa `GiggaCode.layer()` cuando el host integrado deba ser un servicio de la aplicación.
+
+```ts
+import { GiggaCode } from "@giggacode/sdk/effect"
+import { Effect } from "effect"
+
+const program = Effect.gen(function* () {
+  const giggacode = yield* GiggaCode.Service
+  return yield* giggacode.server.info()
+})
+
+const health = await Effect.runPromise(program.pipe(Effect.provide(GiggaCode.layer())))
+```

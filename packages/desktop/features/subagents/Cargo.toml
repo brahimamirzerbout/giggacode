@@ -1,0 +1,24 @@
+[package]
+name = "giggacode-feature-subagents"
+version = "0.0.1"
+description = "Subagents activity capsule, background shells state machine, shell output followers, and subagent reply bar for GiggaCode (Rune)"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-kit = { path = "../../crates/giggacode-kit" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-knobs.workspace = true
+rune-svg.workspace = true
+rune-theme-opencode.workspace = true
+rustc-hash.workspace = true
+serde_json.workspace = true
+session-view = { path = "../../crates/session-view" }
+
+[lints]
+workspace = true

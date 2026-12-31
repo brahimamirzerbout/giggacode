@@ -1,0 +1,635 @@
+---
+title: "CLI-kommandoer"
+description: "Reference for giggacode-kommandolinjen."
+---
+
+Brug `--help` for at se alle flag for en kommando,
+f.eks. `giggacode run --help`. Nogle kommandoer med serverforbindelse understøtter `--standalone` for at køre en privat server eller `--server <url>` for at bruge en bestemt server; se kommandoens hjælp for at se, hvilke flag den understøtter.
+
+## run
+
+Sender en besked og udskriver svaret uden at åbne den interaktive brugerflade.
+
+```bash
+$ giggacode run "Explain this repository"
+```
+
+### CI
+
+I CI skal du sende en udbyder-API-nøgle som en secret og bruge standalone-tilstand, så den private server modtager den. Denne GitHub Actions-job gennemgår f.eks. det udtjekkede repository:
+
+```yaml
+name: GiggaCode review
+on: [pull_request]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global @giggacode/cli
+      - run: giggacode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository for correctness and summarize any issues."
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+```
+
+Vælg en model.
+
+```bash
+$ giggacode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+```
+
+Fortsæt den seneste session.
+
+```bash
+$ giggacode run --continue "Now handle the expired case"
+```
+
+Udskriv adskilte JSON-poster med én pr. linje til brug i scripts.
+
+```bash
+$ giggacode run --format json "List the TODO comments"
+```
+
+Vedhæft filer til beskeden.
+
+```bash
+$ giggacode run --file src/server.ts --file src/client.ts "Review these for bugs"
+```
+
+Kør med en bestemt agent.
+
+```bash
+$ giggacode run --agent build "Fix the failing test"
+```
+
+Fortsæt en bestemt session.
+
+```bash
+$ giggacode run --session ses_4f2a1c "Check edge cases"
+```
+
+Godkend automatisk tilladelser, der ikke eksplicit er afvist.
+
+```bash
+$ giggacode run --auto "Fix the failing test"
+```
+
+Opret sessionen arkiveret, så scriptede eller CI-kørsler holdes ude af sessionslister og indbakken. Sessionen findes stadig: `giggacode session list` omfatter den, og du kan åbne den efter ID.
+
+```bash
+$ giggacode run --archived "Review this diff"
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode run --help
+```
+
+## mini
+
+Starter den minimale interaktive brugerflade i stedet for TUI'en i fuld skærm.
+
+```bash
+$ giggacode mini
+```
+
+Fortsæt den seneste session.
+
+```bash
+$ giggacode mini --continue
+```
+
+Start med en model og en indledende prompt.
+
+```bash
+$ giggacode mini --model anthropic/claude-sonnet-5-5 --prompt "Summarize this repository"
+```
+
+Fortsæt en bestemt session.
+
+```bash
+$ giggacode mini --session ses_4f2a1c
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode mini --help
+```
+
+## session
+
+Administrerer sessioner.
+
+```bash
+$ giggacode session list
+```
+
+Begræns listen, og udskriv JSON.
+
+```bash
+$ giggacode session list --max-count 20 --format json
+```
+
+Slet en session og dens undersessioner.
+
+```bash
+$ giggacode session delete ses_9c1b08
+```
+
+Eksportér sessionsdata som JSON.
+
+```bash
+$ giggacode session export ses_4f2a1c
+```
+
+Maskér følsomme oplysninger fra samtaleloggen og filer ved eksport.
+
+```bash
+$ giggacode session export ses_4f2a1c --sanitize
+```
+
+Importér sessionsdata fra en JSON-fil eller URL.
+
+```bash
+$ giggacode session import session.json
+```
+
+Importér til en bestemt mappe.
+
+```bash
+$ giggacode session import session.json --directory ~/code/project
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode session --help
+```
+
+## auth
+
+Administrerer AI-udbydere og legitimationsoplysninger.
+
+```bash
+$ giggacode auth list
+```
+
+Vis dem som JSON.
+
+```bash
+$ giggacode auth list --format json
+```
+
+Log ind på en udbyder.
+
+```bash
+$ giggacode auth login anthropic
+```
+
+Log ind med en bestemt autentificeringsmetode.
+
+```bash
+$ giggacode auth login anthropic --method key
+```
+
+Log ud af en gemt konto.
+
+```bash
+$ giggacode auth logout anthropic work
+```
+
+Skift den aktive konto for en integration.
+
+```bash
+$ giggacode auth switch anthropic work
+```
+
+Eksportér gemte legitimationsoplysninger, og importér dem på en anden maskine. Filen indeholder hemmeligheder.
+
+```bash
+$ giggacode auth export anthropic > credentials.json
+$ giggacode auth import credentials.json
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode auth --help
+```
+
+## models
+
+Viser hver tilgængelig model.
+
+```bash
+$ giggacode models
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode models --help
+```
+
+## mcp
+
+Administrerer MCP-servere (Model Context Protocol).
+
+```bash
+$ giggacode mcp list
+```
+
+Tilføj en ekstern server.
+
+```bash
+$ giggacode mcp add context7 --url https://mcp.context7.com/mcp
+```
+
+Tilføj en lokal server til den globale konfiguration.
+
+```bash
+$ giggacode mcp add everything --global -- npx -y @modelcontextprotocol/server-everything
+```
+
+Tilføj en lokal server med en miljøvariabel.
+
+```bash
+$ giggacode mcp add everything --env LOG_LEVEL=debug -- npx -y @modelcontextprotocol/server-everything
+```
+
+Tilføj en ekstern server med en header.
+
+```bash
+$ giggacode mcp add context7 --url https://mcp.context7.com/mcp --header CONTEXT7_API_KEY=secret
+```
+
+Autentificér med en ekstern server, der understøtter OAuth.
+
+```bash
+$ giggacode mcp auth sentry
+```
+
+Fjern gemte OAuth-legitimationsoplysninger for en server.
+
+```bash
+$ giggacode mcp logout sentry
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode mcp --help
+```
+
+## plugin
+
+Administrerer plugins.
+
+```bash
+$ giggacode plugin list
+```
+
+Medtag indbyggede serverplugins.
+
+```bash
+$ giggacode plugin list --builtin
+```
+
+Installér et plugin, og føj det til den globale konfiguration.
+
+```bash
+$ giggacode plugin add @example/giggacode-tui
+```
+
+Kontrollér pakkeplugins for opdateringer.
+
+```bash
+$ giggacode plugin check
+```
+
+Opdater pakkeplugins.
+
+```bash
+$ giggacode plugin update
+```
+
+Fjern et plugin fra den globale konfiguration.
+
+```bash
+$ giggacode plugin remove @example/giggacode-tui
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode plugin --help
+```
+
+## stats
+
+Viser delelig forbrugsstatistik.
+
+```bash
+$ giggacode stats
+```
+
+Vis de seneste 7 dage.
+
+```bash
+$ giggacode stats --days 7
+```
+
+Vis modelforbrug.
+
+```bash
+$ giggacode stats --models
+```
+
+Vis omkostnings- og tokendetaljer.
+
+```bash
+$ giggacode stats --cost
+```
+
+Udskriv JSON i stedet for en rapport.
+
+```bash
+$ giggacode stats --json
+```
+
+Vis kun det aktuelle projekt.
+
+```bash
+$ giggacode stats --project .
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode stats --help
+```
+
+## serve
+
+Starter API- og webserveren. Se [Web](/cli/web).
+
+```bash
+$ giggacode serve
+```
+
+Bind til alle grænseflader på en fast port.
+
+```bash
+$ giggacode serve --hostname 0.0.0.0 --port 4096
+```
+
+Tillad en browserklient fra en anden origin.
+
+```bash
+$ giggacode serve --cors https://app.example.com
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode serve --help
+```
+
+## pair
+
+Udskriver engangslink samt en QR-kode til det første, som logger en browser eller
+app ind på serveren. Linkene udløber efter 5 minutter og virker én gang.
+
+```bash
+$ giggacode pair
+```
+
+Brug en ekstern URL i linkene.
+
+```bash
+$ giggacode pair --url https://dev.example.com
+```
+
+Tilslut en klient fra hvor som helst via en ekstern OpenTunnel-adresse. Det gør
+serveren tilgængelig på internettet, så første gang fjernadgang aktiveres, får du
+en forklaring og bliver bedt om at acceptere. Se [Fjernadgang](/cli/web#remote-access).
+
+```bash
+$ giggacode pair --remote
+```
+
+Acceptér uden en prompt, f.eks. i et script uden en terminal.
+
+```bash
+$ giggacode pair --remote --yes
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode pair --help
+```
+
+## service
+
+Administrerer baggrundsserveren. Se [Web](/cli/web).
+
+```bash
+$ giggacode service start
+```
+
+Genstart den.
+
+```bash
+$ giggacode service restart
+```
+
+Vis dens status.
+
+```bash
+$ giggacode service status
+```
+
+Stop den.
+
+```bash
+$ giggacode service stop
+```
+
+Læs en indstilling.
+
+```bash
+$ giggacode service get hostname
+```
+
+Angiv en indstilling.
+
+```bash
+$ giggacode service set hostname 0.0.0.0
+```
+
+Tillad en ekstra CORS-origin.
+
+```bash
+$ giggacode service set cors https://app.example.com
+```
+
+Send en miljøvariabel til serverprocessen.
+
+```bash
+$ giggacode service set env GIGGACODE_LOG_LEVEL DEBUG
+```
+
+Nulstil en indstilling til dens standard.
+
+```bash
+$ giggacode service unset hostname
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode service --help
+```
+
+## reload
+
+Genindlæser konfigurationen uden at genstarte serveren. Kørende sessioner fortsætter med de genindlæste tjenester, når det næste trin begynder.
+
+```bash
+$ giggacode reload
+```
+
+## api
+
+Sender en anmodning til den kørende server.
+
+```bash
+$ giggacode api GET /api/session
+```
+
+Kald et handlings-ID med en query-parameter.
+
+```bash
+$ giggacode api session.list --param limit=10
+```
+
+Send en JSON-body.
+
+```bash
+$ giggacode api session.create --data '{"title": "New session"}'
+```
+
+Tilføj en request-header.
+
+```bash
+$ giggacode api GET /api/session -H "accept: application/json"
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode api --help
+```
+
+## acp
+
+Starter en Agent Client Protocol-server over stdin og stdout til editorintegrationer. Den kører, indtil klienten lukker forbindelsen.
+
+```bash
+$ giggacode acp
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode acp --help
+```
+
+## debug
+
+Tilbyder debug- og fejlfindingsværktøjer.
+
+```bash
+$ giggacode debug agents
+```
+
+Vis konfigurationskilder.
+
+```bash
+$ giggacode debug config
+```
+
+Skriv et heap-snapshot af den kørende baggrundsserver, og udskriv dets sti.
+
+```bash
+$ giggacode debug heap-dump
+```
+
+Skriv snapshottet i en mappe efter eget valg.
+
+```bash
+$ giggacode debug heap-dump --directory ./snapshots
+```
+
+Vis globale stier.
+
+```bash
+$ giggacode debug paths
+```
+
+Udskriv en enkelt sti.
+
+```bash
+$ giggacode debug paths db
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode debug --help
+```
+
+## upgrade
+
+Opgraderer GiggaCode til den nyeste eller en bestemt version. Alias: `update`.
+
+```bash
+$ giggacode upgrade
+```
+
+Opgrader til en bestemt version med en bestemt pakkehåndtering.
+
+```bash
+$ giggacode upgrade 2.0.21 --method bun
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode upgrade --help
+```
+
+## uninstall
+
+Stopper baggrundstjenester, fjerner den globale cache og afinstallerer GiggaCode. Sessionsdata, konfiguration og
+tilstand fjernes ikke.
+
+```bash
+$ giggacode uninstall
+```
+
+Forhåndsvis, hvad der ville blive fjernet.
+
+```bash
+$ giggacode uninstall --dry-run
+```
+
+Vis alle underkommandoer og flags.
+
+```bash
+$ giggacode uninstall --help
+```

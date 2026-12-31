@@ -1,0 +1,630 @@
+---
+title: "Команды CLI"
+description: "Справочник по командной строке giggacode."
+---
+
+Чтобы увидеть все флаги команды, передайте `--help`, например `giggacode run --help`. Некоторые команды используют сервер и поддерживают `--standalone` для запуска отдельного сервера или `--server <url>` для подключения к заданному серверу. Точный список флагов см. в справке по команде.
+
+## run
+
+Отправляет сообщение и печатает ответ, не открывая интерактивный интерфейс.
+
+```bash
+$ giggacode run "Explain this repository"
+```
+
+### CI
+
+В CI передайте API-ключ провайдера как секрет и используйте standalone-режим, чтобы частный сервер его получил. Например, эта задача GitHub Actions проверяет извлечённый репозиторий:
+
+```yaml
+name: GiggaCode review
+on: [pull_request]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global @giggacode/cli
+      - run: giggacode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository for correctness and summarize any issues."
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+```
+
+Выберите модель.
+
+```bash
+$ giggacode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+```
+
+Продолжите последнюю сессию.
+
+```bash
+$ giggacode run --continue "Now handle the expired case"
+```
+
+Выведите JSON для скриптов: одна запись на строку.
+
+```bash
+$ giggacode run --format json "List the TODO comments"
+```
+
+Прикрепите файлы к сообщению.
+
+```bash
+$ giggacode run --file src/server.ts --file src/client.ts "Review these for bugs"
+```
+
+Запустите с конкретным агентом.
+
+```bash
+$ giggacode run --agent build "Fix the failing test"
+```
+
+Продолжите конкретную сессию.
+
+```bash
+$ giggacode run --session ses_4f2a1c "Check edge cases"
+```
+
+Автоматически одобряйте разрешения, которые явно не запрещены.
+
+```bash
+$ giggacode run --auto "Fix the failing test"
+```
+
+Создайте сессию сразу в архиве, чтобы запуски из скриптов или CI не появлялись в списках сессий и во входящих. Сессия сохраняется: её показывает `giggacode session list`, и её можно открыть по ID.
+
+```bash
+$ giggacode run --archived "Review this diff"
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode run --help
+```
+
+## mini
+
+Запускает минимальный интерактивный интерфейс вместо полноэкранного TUI.
+
+```bash
+$ giggacode mini
+```
+
+Продолжите последнюю сессию.
+
+```bash
+$ giggacode mini --continue
+```
+
+Запустите с моделью и начальным промптом.
+
+```bash
+$ giggacode mini --model anthropic/claude-sonnet-5-5 --prompt "Summarize this repository"
+```
+
+Продолжите конкретную сессию.
+
+```bash
+$ giggacode mini --session ses_4f2a1c
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode mini --help
+```
+
+## session
+
+Управляет сессиями.
+
+```bash
+$ giggacode session list
+```
+
+Ограничьте список и выведите JSON.
+
+```bash
+$ giggacode session list --max-count 20 --format json
+```
+
+Удалите сессию и её дочерние сессии.
+
+```bash
+$ giggacode session delete ses_9c1b08
+```
+
+Экспортируйте данные сессии в JSON.
+
+```bash
+$ giggacode session export ses_4f2a1c
+```
+
+Скройте конфиденциальные данные транскрипта и файлов при экспорте.
+
+```bash
+$ giggacode session export ses_4f2a1c --sanitize
+```
+
+Импортируйте данные сессии из файла JSON или URL.
+
+```bash
+$ giggacode session import session.json
+```
+
+Импортируйте в конкретный каталог.
+
+```bash
+$ giggacode session import session.json --directory ~/code/project
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode session --help
+```
+
+## auth
+
+Управляет AI-провайдерами и учётными данными.
+
+```bash
+$ giggacode auth list
+```
+
+Выведите их как JSON.
+
+```bash
+$ giggacode auth list --format json
+```
+
+Войдите в провайдера.
+
+```bash
+$ giggacode auth login anthropic
+```
+
+Войдите конкретным способом аутентификации.
+
+```bash
+$ giggacode auth login anthropic --method key
+```
+
+Выйдите из сохранённого аккаунта.
+
+```bash
+$ giggacode auth logout anthropic work
+```
+
+Переключите активный аккаунт интеграции.
+
+```bash
+$ giggacode auth switch anthropic work
+```
+
+Экспортируйте сохранённые учётные данные и импортируйте их на другой машине. Файл содержит секреты.
+
+```bash
+$ giggacode auth export anthropic > credentials.json
+$ giggacode auth import credentials.json
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode auth --help
+```
+
+## models
+
+Перечисляет все доступные модели.
+
+```bash
+$ giggacode models
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode models --help
+```
+
+## mcp
+
+Управляет MCP-серверами (Model Context Protocol).
+
+```bash
+$ giggacode mcp list
+```
+
+Добавьте удалённый сервер.
+
+```bash
+$ giggacode mcp add context7 --url https://mcp.context7.com/mcp
+```
+
+Добавьте локальный сервер в глобальную конфигурацию.
+
+```bash
+$ giggacode mcp add everything --global -- npx -y @modelcontextprotocol/server-everything
+```
+
+Добавьте локальный сервер с переменной окружения.
+
+```bash
+$ giggacode mcp add everything --env LOG_LEVEL=debug -- npx -y @modelcontextprotocol/server-everything
+```
+
+Добавьте удалённый сервер с заголовком.
+
+```bash
+$ giggacode mcp add context7 --url https://mcp.context7.com/mcp --header CONTEXT7_API_KEY=secret
+```
+
+Аутентифицируйтесь на удалённом сервере с поддержкой OAuth.
+
+```bash
+$ giggacode mcp auth sentry
+```
+
+Удалите сохранённые учётные данные OAuth для сервера.
+
+```bash
+$ giggacode mcp logout sentry
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode mcp --help
+```
+
+## plugin
+
+Управляет плагинами.
+
+```bash
+$ giggacode plugin list
+```
+
+Включите встроенные серверные плагины.
+
+```bash
+$ giggacode plugin list --builtin
+```
+
+Установите плагин и добавьте его в глобальную конфигурацию.
+
+```bash
+$ giggacode plugin add @example/giggacode-tui
+```
+
+Проверьте обновления пакетных плагинов.
+
+```bash
+$ giggacode plugin check
+```
+
+Обновите пакетные плагины.
+
+```bash
+$ giggacode plugin update
+```
+
+Удалите плагин из глобальной конфигурации.
+
+```bash
+$ giggacode plugin remove @example/giggacode-tui
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode plugin --help
+```
+
+## stats
+
+Показывает статистику использования, которой можно поделиться.
+
+```bash
+$ giggacode stats
+```
+
+Покажите последние 7 дней.
+
+```bash
+$ giggacode stats --days 7
+```
+
+Покажите использование моделей.
+
+```bash
+$ giggacode stats --models
+```
+
+Покажите стоимость и детали токенов.
+
+```bash
+$ giggacode stats --cost
+```
+
+Выведите JSON вместо отчёта.
+
+```bash
+$ giggacode stats --json
+```
+
+Покажите только текущий проект.
+
+```bash
+$ giggacode stats --project .
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode stats --help
+```
+
+## serve
+
+Запускает API и веб-сервер. См. [Веб-интерфейс](/cli/web).
+
+```bash
+$ giggacode serve
+```
+
+Привяжитесь ко всем интерфейсам на фиксированном порту.
+
+```bash
+$ giggacode serve --hostname 0.0.0.0 --port 4096
+```
+
+Разрешите браузерный клиент с другого origin.
+
+```bash
+$ giggacode serve --cors https://app.example.com
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode serve --help
+```
+
+## pair
+
+Выводит одноразовые ссылки для входа на сервер из браузера или приложения и QR-код для первой ссылки. Каждая ссылка действует 5 минут и только до первого входа.
+
+```bash
+$ giggacode pair
+```
+
+Используйте внешний URL в ссылках.
+
+```bash
+$ giggacode pair --url https://dev.example.com
+```
+
+Сопрягайтесь откуда угодно через удалённый адрес OpenTunnel. Это открывает сервер в интернет, поэтому при первом включении удалённого доступа команда объясняет это и просит согласия. См. [Удалённый доступ](/cli/web#remote-access).
+
+```bash
+$ giggacode pair --remote
+```
+
+Согласитесь без запроса, например в скрипте без терминала.
+
+```bash
+$ giggacode pair --remote --yes
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode pair --help
+```
+
+## service
+
+Управляет фоновым сервером. См. [Веб-интерфейс](/cli/web).
+
+```bash
+$ giggacode service start
+```
+
+Перезапустите его.
+
+```bash
+$ giggacode service restart
+```
+
+Покажите его состояние.
+
+```bash
+$ giggacode service status
+```
+
+Остановите его.
+
+```bash
+$ giggacode service stop
+```
+
+Прочитайте настройку.
+
+```bash
+$ giggacode service get hostname
+```
+
+Задайте настройку.
+
+```bash
+$ giggacode service set hostname 0.0.0.0
+```
+
+Разрешите дополнительный origin CORS.
+
+```bash
+$ giggacode service set cors https://app.example.com
+```
+
+Передайте переменную окружения процессу сервера.
+
+```bash
+$ giggacode service set env GIGGACODE_LOG_LEVEL DEBUG
+```
+
+Сбросьте настройку к значению по умолчанию.
+
+```bash
+$ giggacode service unset hostname
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode service --help
+```
+
+## reload
+
+Перезагружает конфигурацию без перезапуска сервера. Активные сессии переходят на обновлённые сервисы на ближайшей границе между шагами.
+
+```bash
+$ giggacode reload
+```
+
+## api
+
+Выполняет запрос к работающему серверу.
+
+```bash
+$ giggacode api GET /api/session
+```
+
+Вызовите ID операции с параметром запроса.
+
+```bash
+$ giggacode api session.list --param limit=10
+```
+
+Отправьте тело JSON.
+
+```bash
+$ giggacode api session.create --data '{"title": "New session"}'
+```
+
+Добавьте заголовок запроса.
+
+```bash
+$ giggacode api GET /api/session -H "accept: application/json"
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode api --help
+```
+
+## acp
+
+Запускает сервер Agent Client Protocol через stdin и stdout для интеграций с редакторами. Он работает, пока клиент не закроет соединение.
+
+```bash
+$ giggacode acp
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode acp --help
+```
+
+## debug
+
+Предоставляет инструменты отладки и диагностики.
+
+```bash
+$ giggacode debug agents
+```
+
+Перечислите источники конфигурации.
+
+```bash
+$ giggacode debug config
+```
+
+Запишите снимок кучи работающего фонового сервера и выведите его путь.
+
+```bash
+$ giggacode debug heap-dump
+```
+
+Запишите снимок в выбранный каталог.
+
+```bash
+$ giggacode debug heap-dump --directory ./snapshots
+```
+
+Покажите глобальные пути.
+
+```bash
+$ giggacode debug paths
+```
+
+Выведите один путь.
+
+```bash
+$ giggacode debug paths db
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode debug --help
+```
+
+## upgrade
+
+Обновляет GiggaCode до последней или конкретной версии. Псевдоним: `update`.
+
+```bash
+$ giggacode upgrade
+```
+
+Обновитесь до конкретной версии конкретным менеджером пакетов.
+
+```bash
+$ giggacode upgrade 2.0.21 --method bun
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode upgrade --help
+```
+
+## uninstall
+
+Останавливает фоновые сервисы, удаляет глобальный кэш и удаляет GiggaCode. Данные сессий, конфигурация и состояние не удаляются.
+
+```bash
+$ giggacode uninstall
+```
+
+Просмотрите, что будет удалено.
+
+```bash
+$ giggacode uninstall --dry-run
+```
+
+Показать все подкоманды и флаги.
+
+```bash
+$ giggacode uninstall --help
+```

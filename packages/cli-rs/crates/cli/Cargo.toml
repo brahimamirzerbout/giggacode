@@ -1,0 +1,64 @@
+[package]
+name = "giggacode-cli"
+description = "The giggacode-native binary."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "giggacode-native"
+path = "src/main.rs"
+
+# Runs the prompt kit's parity scripts (parity/oracle/C.p-prompts.ts); not shipped.
+[[bin]]
+name = "giggacode-prompt-demo"
+path = "src/prompt/demo.rs"
+test = false
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+flate2.workspace = true
+futures-util.workspace = true
+indexmap.workspace = true
+log = { workspace = true, features = ["kv"] }
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tar.workspace = true
+tokio.workspace = true
+unicode-width.workspace = true
+url.workspace = true
+# The terminal size and raw reads of the prompt kit.
+opentui.workspace = true
+giggacode-acp.workspace = true
+giggacode-api.workspace = true
+giggacode-latex.workspace = true
+giggacode-local.workspace = true
+giggacode-mermaid.workspace = true
+giggacode-mini.workspace = true
+giggacode-plugin.workspace = true
+giggacode-service.workspace = true
+giggacode-store.workspace = true
+giggacode-tui.workspace = true
+giggacode-tui-ui.workspace = true
+giggacode-util = { workspace = true, features = ["ring"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true, features = ["termios", "event", "pty"] }
+libc.workspace = true
+
+[features]
+# TypeScript TUI plugins on the JS host: the pipe carrier, the JS host and its embedded `host.ts` and `compat.js`
+# (ts-feature). On by default; `GIGGACODE_PLUGIN_JS=0` still turns the host off at run time.
+default = ["ts", "script"]
+ts = ["giggacode-tui/ts", "giggacode-plugin/ts"]
+# Script plugins, in process. On by default; `GIGGACODE_PLUGIN_SCRIPT=0` turns them off at run time.
+script = ["giggacode-tui/script"]
+
+[dev-dependencies]
+serde_json.workspace = true

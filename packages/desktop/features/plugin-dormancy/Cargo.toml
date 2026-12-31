@@ -1,0 +1,18 @@
+[package]
+name = "giggacode-feature-plugin-dormancy"
+version = "0.0.1"
+description = "Plugin dormancy lifecycle, periodic active-window sleep sweeps, page-scoped Settings wakes, and quiescent poll gating for GiggaCode (Rune)"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-plugin-runtime = { path = "../../crates/giggacode-plugin-runtime" }
+giggacode-plugin-spec = { path = "../../crates/giggacode-plugin-spec" }
+giggacode-runtime = { path = "../../crates/giggacode-runtime" }
+rune.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

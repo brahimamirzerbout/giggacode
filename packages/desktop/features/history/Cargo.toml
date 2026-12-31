@@ -1,0 +1,23 @@
+[package]
+name = "giggacode-feature-history"
+version = "0.0.1"
+description = "Session timeline message navigation, Jump to message, Rewind, and Fork for GiggaCode (Rune)"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-kit = { path = "../../crates/giggacode-kit" }
+giggacode-runtime = { path = "../../crates/giggacode-runtime" }
+giggacode-search = { path = "../../crates/giggacode-search" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-theme-opencode.workspace = true
+serde_json.workspace = true
+session-view = { path = "../../crates/session-view" }
+
+[lints]
+workspace = true

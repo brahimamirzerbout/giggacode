@@ -1,0 +1,39 @@
+{
+  "name": "giggacode-data-production",
+  "compatibilityDate": "2026-07-25",
+  "compatibilityFlags": ["nodejs_compat"],
+  "triggers": [
+    { "type": "fetch", "pattern": "giggacode.ai/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/en/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/zh/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/zht/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/ko/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/de/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/es/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/fr/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/it/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/da/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/ja/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/pl/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/ru/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/uk/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/ar/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/no/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/br/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/th/data*", "zone": "giggacode.ai" },
+    { "type": "fetch", "pattern": "giggacode.ai/tr/data*", "zone": "giggacode.ai" }
+  ],
+  "observability": { "enabled": true },
+  "workersDev": false,
+  "previewUrls": false,
+  "env": {
+    "ASSETS": { "type": "assets" },
+    "OG_WORKER": { "type": "worker", "worker": "giggacode-data-og-production" },
+    "STAGE": { "type": "text", "value": "production" },
+    "PUBLIC_URL": { "type": "text", "value": "https://giggacode.ai/data" },
+    "DATA_DATABASE_HOST": { "type": "secret" },
+    "DATA_DATABASE_USERNAME": { "type": "secret" },
+    "DATA_DATABASE_PASSWORD": { "type": "secret" }
+  },
+  "manifest": { "type": "partial", "mainModule": "index.mjs", "modules": {} }
+}

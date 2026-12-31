@@ -1,0 +1,169 @@
+---
+title: "Web"
+description: "Ejecuta GiggaCode en el navegador."
+---
+
+GiggaCode sirve la interfaz web desde el mismo servidor que usa la
+TUI. Está disponible de forma predeterminada y protegida con contraseña.
+
+## Acceso
+
+```bash
+$ giggacode pair
+
+  Open a link to connect. Links work once and expire in 5 minutes.
+
+  http://127.0.0.1:49374/auth/connect/...
+
+  █▀▀▀▀▀█ ...
+```
+
+Abrir un enlace en un navegador inicia sesión con una cookie de sesión y carga la interfaz
+web. Escanear el código QR desde la aplicación GiggaCode, o pegar el enlace en su
+campo de dirección del servidor, conecta la aplicación de la misma forma. Las sesiones duran 30 días;
+cambiar la contraseña del servidor cierra todas las sesiones.
+
+### Por SSH
+
+Cuando el servidor escucha solo en localhost, reenvía su puerto desde tu máquina
+y abre el enlace impreso localmente:
+
+```bash
+$ ssh -L 49374:127.0.0.1:49374 my-server
+```
+
+De forma predeterminada, el servidor escucha solo en localhost. Su puerto depende de la
+plataforma:
+
+| Plataforma            | Puerto predeterminado |
+| --------------------- | --------------------- |
+| macOS, Linux y WSL    | 49374                 |
+| Windows               | 28894                 |
+
+Windows reserva puertos desde 49152 en adelante, y la red reflejada de WSL reserva
+otro bloque por debajo. Imprime la dirección actual con
+`giggacode service status`:
+
+```bash
+$ giggacode service status
+http://127.0.0.1:49374
+```
+
+Puedes cambiar esta configuración con el comando `giggacode service`.
+
+### Acceso remoto
+
+Para conectarte desde cualquier lugar, usa una dirección remota de [OpenTunnel](https://github.com/anomalyco/opentunnel) para emparejar el cliente:
+
+```bash
+$ giggacode pair --remote
+```
+
+La primera vez que activa el acceso remoto, pregunta antes de continuar:
+
+```text
+▲  This will expose your GiggaCode server to the internet.
+│  Traffic is end-to-end encrypted, and access requires your server password.
+│  To pair locally instead, run `giggacode pair` without the --remote flag.
+│
+◆  Expose your server to the internet?
+│  ● Yes / ○ No
+```
+
+Sin un terminal interactivo, el comando falla a menos que pases `--yes` para
+aceptar. Una vez aceptado, las ejecuciones posteriores omiten la pregunta, incluso después de desactivar el acceso remoto
+con `giggacode service set remote false`.
+
+## Configurar
+
+Define cualquier opción con `giggacode service set`:
+
+```bash
+# Listen on every network interface
+$ giggacode service set hostname 0.0.0.0
+
+# Use a fixed port instead of the channel default
+$ giggacode service set port 49374
+
+# Replace the generated password
+$ giggacode service set password "a-long-secret"
+
+# Allow a web client served from another origin
+$ giggacode service set cors https://app.example.com,https://other.example.com
+
+# Pass an environment variable to the server process
+$ giggacode service set env GIGGACODE_LOG_LEVEL DEBUG
+```
+
+Cambiar un ajuste detiene el servidor en segundo plano. Inícialo de nuevo para aplicar la nueva configuración:
+
+```bash
+$ giggacode service start
+```
+
+## Independiente
+
+`giggacode serve` ejecuta el mismo servidor en primer plano en lugar de a través del
+servicio en segundo plano compartido.
+
+```bash
+$ giggacode serve --hostname 0.0.0.0 --port 4096
+server listening on http://0.0.0.0:4096
+server password <password>
+```
+
+Úsalo cuando quieras:
+
+- Ejecutar GiggaCode en un host compartido, siempre activo o remoto, y luego conectar clientes con
+  `giggacode --server <url>`.
+- Controlar el nombre de host, el puerto y los orígenes CORS de un solo proceso.
+- Ejecutar bajo un supervisor como systemd, Docker u otro entorno que espere
+  un proceso en primer plano.
+- Mantener un servidor dedicado en lugar del servicio en segundo plano compartido.
+
+Conecta un cliente con `--server`:
+
+```bash
+$ giggacode --server http://127.0.0.1:4096
+```
+
+### Autenticación
+
+Define `GIGGACODE_PASSWORD` para usar una contraseña fija en lugar de una generada. La
+misma variable da la contraseña a `giggacode --server`.
+
+```bash
+$ GIGGACODE_PASSWORD="a-long-secret" giggacode serve --port 4096
+$ GIGGACODE_PASSWORD="a-long-secret" giggacode --server http://127.0.0.1:4096
+```
+
+Otros clientes HTTP usan autenticación básica. El nombre de usuario siempre es `giggacode`, y solo
+se puede cambiar la contraseña.
+
+```bash
+$ curl -u giggacode:a-long-secret http://127.0.0.1:4096/api/info
+```
+
+`giggacode service set password` solo se aplica al servicio gestionado en segundo plano. `giggacode serve` lee
+`GIGGACODE_PASSWORD`. Si no está definida, genera una contraseña nueva cada vez que se inicia.
+
+### Docker
+
+Cada versión publica una imagen en `ghcr.io/anomalyco/giggacode` con su número de versión como etiqueta. El punto de entrada de la imagen es
+`giggacode`, que inicia la TUI, así que pásale `serve`. Configura el servidor para que escuche en `0.0.0.0`: solo se puede acceder a la dirección
+predeterminada, `127.0.0.1`, desde dentro del contenedor.
+
+```bash
+$ docker run -d --name giggacode -p 4096:4096 \
+    -e GIGGACODE_PASSWORD="a-long-secret" \
+    -e ANTHROPIC_API_KEY \
+    -v giggacode-data:/root/.local/share/giggacode \
+    -v giggacode-config:/root/.config/giggacode \
+    -v "$PWD":/workspace -w /workspace \
+    ghcr.io/anomalyco/giggacode:<version> serve --hostname 0.0.0.0 --port 4096
+```
+
+- Define `GIGGACODE_PASSWORD` para conservar la misma contraseña al reiniciar.
+- Monta el directorio de datos, `/root/.local/share/giggacode`. Contiene la base de datos con tus sesiones. Si no lo montas, las perderás
+  al eliminar el contenedor. Monta el directorio `/root/.config/giggacode` para conservar tu configuración global.
+- Comprueba que el servidor está listo con `curl -u giggacode:a-long-secret http://127.0.0.1:4096/api/info`.

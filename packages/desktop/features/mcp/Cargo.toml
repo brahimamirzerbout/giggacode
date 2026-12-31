@@ -1,0 +1,20 @@
+[package]
+name = "giggacode-feature-mcp"
+version = "0.0.1"
+description = "MCP server toggle state machine, MCPs dialog, and browser OAuth sign-in dialog for GiggaCode (Rune)"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+harness-log = { path = "../../crates/harness-log" }
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-kit = { path = "../../crates/giggacode-kit" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-theme-opencode.workspace = true
+
+[lints]
+workspace = true

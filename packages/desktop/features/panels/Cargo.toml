@@ -1,0 +1,22 @@
+[package]
+name = "giggacode-feature-panels"
+version = "0.0.1"
+description = "Session side, split, and bottom panel strip, drag/resize/closing state machines, launchers, menus, and persistence for GiggaCode (Rune)"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-runtime = { path = "../../crates/giggacode-runtime" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+rune-kit = { workspace = true, features = ["mermaid"] }
+rune-knobs.workspace = true
+rune-theme-opencode.workspace = true
+rustc-hash.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

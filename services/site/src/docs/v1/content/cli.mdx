@@ -1,0 +1,818 @@
+---
+title: CLI
+description: GiggaCode CLI options and commands.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components"
+
+The GiggaCode CLI by default starts the [TUI](/docs/tui) when run without any arguments.
+
+```bash
+giggacode
+```
+
+But it also accepts commands as documented on this page. This allows you to interact with GiggaCode programmatically.
+
+```bash
+giggacode run "Explain how closures work in JavaScript"
+```
+
+---
+
+### tui
+
+Start the GiggaCode terminal user interface.
+
+```bash
+giggacode [project]
+```
+
+#### Flags
+
+| Flag                                        | Short | Description                                                             |
+| ------------------------------------------- | ----- | ----------------------------------------------------------------------- |
+| <nobr><code>{"--continue"}</code></nobr>    | `-c`  | Continue the last session                                               |
+| <nobr><code>{"--session"}</code></nobr>     | `-s`  | Session ID to continue                                                  |
+| <nobr><code>{"--fork"}</code></nobr>        |       | Fork the session when continuing (use with `--continue` or `--session`) |
+| <nobr><code>{"--prompt"}</code></nobr>      |       | Prompt to use                                                           |
+| <nobr><code>{"--model"}</code></nobr>       | `-m`  | Model to use in the form of provider/model                              |
+| <nobr><code>{"--agent"}</code></nobr>       |       | Agent to use                                                            |
+| <nobr><code>{"--auto"}</code></nobr>        |       | Auto-approve permissions that are not explicitly denied                 |
+| <nobr><code>{"--port"}</code></nobr>        |       | Port to listen on                                                       |
+| <nobr><code>{"--hostname"}</code></nobr>    |       | Hostname to listen on                                                   |
+| <nobr><code>{"--mdns"}</code></nobr>        |       | Enable mDNS discovery                                                   |
+| <nobr><code>{"--mdns-domain"}</code></nobr> |       | Custom mDNS domain name                                                 |
+| <nobr><code>{"--cors"}</code></nobr>        |       | Additional browser origin(s) to allow CORS                              |
+
+---
+
+## Commands
+
+The GiggaCode CLI also has the following commands.
+
+---
+
+### agent
+
+Manage agents for GiggaCode.
+
+```bash
+giggacode agent [command]
+```
+
+---
+
+#### create
+
+Create a new agent with custom configuration.
+
+```bash
+giggacode agent create
+```
+
+This command will guide you through creating a new agent with a custom system prompt and permission configuration. Anything you don't allow is denied in the generated agent's frontmatter.
+
+##### Flags
+
+| Flag                                        | Short | Description                                                                                                                                                                                                                |
+| ------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <nobr><code>{"--path"}</code></nobr>        |       | Config directory whose `agents/` subdirectory receives the file (defaults to global or `.giggacode` based on the prompt)                                                                                                    |
+| <nobr><code>{"--description"}</code></nobr> |       | What the agent should do                                                                                                                                                                                                   |
+| <nobr><code>{"--mode"}</code></nobr>        |       | Agent mode: `all`, `primary`, or `subagent`                                                                                                                                                                                |
+| <nobr><code>{"--permissions"}</code></nobr> |       | Comma-separated list of permissions to allow (default: all). Available: `bash`, `read`, `edit`, `glob`, `grep`, `webfetch`, `task`, `todowrite`, `websearch`, `lsp`, `skill`. Anything omitted is denied. Alias: `--tools` |
+| <nobr><code>{"--model"}</code></nobr>       | `-m`  | Model to use, in `provider/model` format                                                                                                                                                                                   |
+
+Passing all of `--path`, `--description`, `--mode`, and `--permissions` runs the command non-interactively.
+
+---
+
+#### list
+
+List all available agents.
+
+```bash
+giggacode agent list
+```
+
+---
+
+### attach
+
+Attach a terminal to an already running GiggaCode backend server started via `serve` or `web` commands.
+
+```bash
+giggacode attach [url]
+```
+
+This allows using the TUI with a remote GiggaCode backend. For example:
+
+```bash
+# Start the backend server for web/mobile access
+giggacode web --port 4096 --hostname 0.0.0.0
+
+# In another terminal, attach the TUI to the running backend
+giggacode attach http://10.20.30.40:4096
+```
+
+#### Flags
+
+| Flag                                     | Short | Description                                                                |
+| ---------------------------------------- | ----- | -------------------------------------------------------------------------- |
+| <nobr><code>{"--dir"}</code></nobr>      |       | Working directory to start TUI in                                          |
+| <nobr><code>{"--continue"}</code></nobr> | `-c`  | Continue the last session                                                  |
+| <nobr><code>{"--session"}</code></nobr>  | `-s`  | Session ID to continue                                                     |
+| <nobr><code>{"--fork"}</code></nobr>     |       | Fork the session when continuing (use with `--continue` or `--session`)    |
+| <nobr><code>{"--password"}</code></nobr> | `-p`  | Basic auth password (defaults to `GIGGACODE_SERVER_PASSWORD`)               |
+| <nobr><code>{"--username"}</code></nobr> | `-u`  | Basic auth username (defaults to `GIGGACODE_SERVER_USERNAME` or `giggacode`) |
+
+---
+
+### auth
+
+Command to manage credentials and login for providers.
+
+```bash
+giggacode auth [command]
+```
+
+---
+
+#### login
+
+GiggaCode is powered by the provider list at [Models.dev](https://models.dev), so you can use `giggacode auth login` to configure API keys for any provider you'd like to use. This is stored in `~/.local/share/giggacode/auth.json`.
+
+```bash
+giggacode auth login
+```
+
+When GiggaCode starts up it loads the providers from the credentials file. And if there are any keys defined in your environments or a `.env` file in your project.
+
+##### Flags
+
+| Flag                                     | Short | Description                                          |
+| ---------------------------------------- | ----- | ---------------------------------------------------- |
+| <nobr><code>{"--provider"}</code></nobr> | `-p`  | Provider ID or name to log in to                     |
+| <nobr><code>{"--method"}</code></nobr>   | `-m`  | Login method label to use, skipping method selection |
+
+---
+
+#### list
+
+Lists all the authenticated providers as stored in the credentials file.
+
+```bash
+giggacode auth list
+```
+
+Or the short version.
+
+```bash
+giggacode auth ls
+```
+
+---
+
+#### logout
+
+Logs you out of a provider by clearing it from the credentials file.
+
+```bash
+giggacode auth logout
+```
+
+---
+
+### completion
+
+Generate a shell completion script.
+
+```bash
+giggacode completion
+```
+
+---
+
+### github
+
+Manage the GitHub agent for repository automation.
+
+```bash
+giggacode github [command]
+```
+
+---
+
+#### install
+
+Install the GitHub agent in your repository.
+
+```bash
+giggacode github install
+```
+
+This sets up the necessary GitHub Actions workflow and guides you through the configuration process. [Learn more](/docs/github).
+
+---
+
+#### run
+
+Run the GitHub agent. This is typically used in GitHub Actions.
+
+```bash
+giggacode github run
+```
+
+##### Flags
+
+| Flag                                  | Description                            |
+| ------------------------------------- | -------------------------------------- |
+| <nobr><code>{"--event"}</code></nobr> | GitHub mock event to run the agent for |
+| <nobr><code>{"--token"}</code></nobr> | GitHub personal access token           |
+
+---
+
+### mcp
+
+Manage Model Context Protocol servers.
+
+```bash
+giggacode mcp [command]
+```
+
+---
+
+#### add
+
+Add an MCP server to your configuration.
+
+```bash
+giggacode mcp add
+```
+
+This command will guide you through adding either a local or remote MCP server.
+
+---
+
+#### list
+
+List all configured MCP servers and their connection status.
+
+```bash
+giggacode mcp list
+```
+
+Or use the short version.
+
+```bash
+giggacode mcp ls
+```
+
+---
+
+#### auth
+
+Authenticate with an OAuth-enabled MCP server.
+
+```bash
+giggacode mcp auth [name]
+```
+
+If you don't provide a server name, you'll be prompted to select from available OAuth-capable servers.
+
+You can also list OAuth-capable servers and their authentication status.
+
+```bash
+giggacode mcp auth list
+```
+
+Or use the short version.
+
+```bash
+giggacode mcp auth ls
+```
+
+---
+
+#### logout
+
+Remove OAuth credentials for an MCP server.
+
+```bash
+giggacode mcp logout [name]
+```
+
+---
+
+#### debug
+
+Debug OAuth connection issues for an MCP server.
+
+```bash
+giggacode mcp debug <name>
+```
+
+---
+
+### models
+
+List all available models from configured providers.
+
+```bash
+giggacode models [provider]
+```
+
+This command displays all models available across your configured providers in the format `provider/model`.
+
+This is useful for figuring out the exact model name to use in [your config](/docs/config/).
+
+You can optionally pass a provider ID to filter models by that provider.
+
+```bash
+giggacode models anthropic
+```
+
+#### Flags
+
+| Flag                                    | Description                                                  |
+| --------------------------------------- | ------------------------------------------------------------ |
+| <nobr><code>{"--refresh"}</code></nobr> | Refresh the models cache from models.dev                     |
+| <nobr><code>{"--verbose"}</code></nobr> | Use more verbose model output (includes metadata like costs) |
+
+Use the `--refresh` flag to update the cached model list. This is useful when new models have been added to a provider and you want to see them in GiggaCode.
+
+```bash
+giggacode models --refresh
+```
+
+---
+
+### run
+
+Run giggacode in non-interactive mode by passing a prompt directly.
+
+```bash
+giggacode run [message..]
+```
+
+This is useful for scripting, automation, or when you want a quick answer without launching the full TUI. For example.
+
+```bash "giggacode run"
+giggacode run Explain the use of context in Go
+```
+
+You can also attach to a running `giggacode serve` instance to avoid MCP server cold boot times on every run:
+
+```bash
+# Start a headless server in one terminal
+giggacode serve
+
+# In another terminal, run commands that attach to it
+giggacode run --attach http://localhost:4096 "Explain async/await in JavaScript"
+```
+
+#### Flags
+
+| Flag                                     | Short | Description                                                                |
+| ---------------------------------------- | ----- | -------------------------------------------------------------------------- |
+| <nobr><code>{"--command"}</code></nobr>  |       | The command to run, use message for args                                   |
+| <nobr><code>{"--continue"}</code></nobr> | `-c`  | Continue the last session                                                  |
+| <nobr><code>{"--session"}</code></nobr>  | `-s`  | Session ID to continue                                                     |
+| <nobr><code>{"--fork"}</code></nobr>     |       | Fork the session when continuing (use with `--continue` or `--session`)    |
+| <nobr><code>{"--model"}</code></nobr>    | `-m`  | Model to use in the form of provider/model                                 |
+| <nobr><code>{"--agent"}</code></nobr>    |       | Agent to use                                                               |
+| <nobr><code>{"--file"}</code></nobr>     | `-f`  | File(s) to attach to message                                               |
+| <nobr><code>{"--format"}</code></nobr>   |       | Format: default (formatted) or json (raw JSON events)                      |
+| <nobr><code>{"--title"}</code></nobr>    |       | Title for the session (uses truncated prompt if no value provided)         |
+| <nobr><code>{"--attach"}</code></nobr>   |       | Attach to a running giggacode server (e.g., http://localhost:4096)          |
+| <nobr><code>{"--password"}</code></nobr> | `-p`  | Basic auth password (defaults to `GIGGACODE_SERVER_PASSWORD`)               |
+| <nobr><code>{"--username"}</code></nobr> | `-u`  | Basic auth username (defaults to `GIGGACODE_SERVER_USERNAME` or `giggacode`) |
+| <nobr><code>{"--dir"}</code></nobr>      |       | Directory to run in, or path on the remote server when attaching           |
+| <nobr><code>{"--port"}</code></nobr>     |       | Port for the local server (defaults to random port)                        |
+| <nobr><code>{"--variant"}</code></nobr>  |       | Model variant (provider-specific reasoning effort)                         |
+| <nobr><code>{"--thinking"}</code></nobr> |       | Show thinking blocks                                                       |
+| <nobr><code>{"--auto"}</code></nobr>     |       | Auto-approve permissions that are not explicitly denied                    |
+
+---
+
+### serve
+
+Start a headless GiggaCode server for API access. Check out the [server docs](/docs/server) for the full HTTP interface.
+
+```bash
+giggacode serve
+```
+
+This starts an HTTP server that provides API access to giggacode functionality without the TUI interface. Set `GIGGACODE_SERVER_PASSWORD` to enable HTTP basic auth (username defaults to `giggacode`).
+
+#### Flags
+
+| Flag                                        | Description                                |
+| ------------------------------------------- | ------------------------------------------ |
+| <nobr><code>{"--port"}</code></nobr>        | Port to listen on                          |
+| <nobr><code>{"--hostname"}</code></nobr>    | Hostname to listen on                      |
+| <nobr><code>{"--mdns"}</code></nobr>        | Enable mDNS discovery                      |
+| <nobr><code>{"--mdns-domain"}</code></nobr> | Custom mDNS domain name                    |
+| <nobr><code>{"--cors"}</code></nobr>        | Additional browser origin(s) to allow CORS |
+
+---
+
+### session
+
+Manage GiggaCode sessions.
+
+```bash
+giggacode session [command]
+```
+
+---
+
+#### list
+
+List all GiggaCode sessions.
+
+```bash
+giggacode session list
+```
+
+##### Flags
+
+| Flag                                      | Short | Description                          |
+| ----------------------------------------- | ----- | ------------------------------------ |
+| <nobr><code>{"--max-count"}</code></nobr> | `-n`  | Limit to N most recent sessions      |
+| <nobr><code>{"--format"}</code></nobr>    |       | Output format: table or json (table) |
+
+---
+
+#### delete
+
+Delete an GiggaCode session.
+
+```bash
+giggacode session delete <sessionID>
+```
+
+---
+
+### stats
+
+Show token usage and cost statistics for your GiggaCode sessions.
+
+```bash
+giggacode stats
+```
+
+#### Flags
+
+| Flag                                    | Description                                                                 |
+| --------------------------------------- | --------------------------------------------------------------------------- |
+| <nobr><code>{"--days"}</code></nobr>    | Show stats for the last N days (all time)                                   |
+| <nobr><code>{"--tools"}</code></nobr>   | Number of tools to show (all)                                               |
+| <nobr><code>{"--models"}</code></nobr>  | Show model usage breakdown (hidden by default). Pass a number to show top N |
+| <nobr><code>{"--project"}</code></nobr> | Filter by project (all projects, empty string: current project)             |
+
+---
+
+### export
+
+Export session data as JSON.
+
+```bash
+giggacode export [sessionID]
+```
+
+If you don't provide a session ID, you'll be prompted to select from available sessions.
+
+#### Flags
+
+| Flag                                     | Description                           |
+| ---------------------------------------- | ------------------------------------- |
+| <nobr><code>{"--sanitize"}</code></nobr> | Redact sensitive transcript/file data |
+
+---
+
+### import
+
+Import session data from a JSON file.
+
+```bash
+giggacode import <file>
+```
+
+```bash
+giggacode import session.json
+```
+
+---
+
+### web
+
+Start a headless GiggaCode server with a web interface.
+
+```bash
+giggacode web
+```
+
+This starts an HTTP server and opens a web browser to access GiggaCode through a web interface. Set `GIGGACODE_SERVER_PASSWORD` to enable HTTP basic auth (username defaults to `giggacode`).
+
+#### Flags
+
+| Flag                                        | Description                                |
+| ------------------------------------------- | ------------------------------------------ |
+| <nobr><code>{"--port"}</code></nobr>        | Port to listen on                          |
+| <nobr><code>{"--hostname"}</code></nobr>    | Hostname to listen on                      |
+| <nobr><code>{"--mdns"}</code></nobr>        | Enable mDNS discovery                      |
+| <nobr><code>{"--mdns-domain"}</code></nobr> | Custom mDNS domain name                    |
+| <nobr><code>{"--cors"}</code></nobr>        | Additional browser origin(s) to allow CORS |
+
+---
+
+### acp
+
+Start an ACP (Agent Client Protocol) server.
+
+```bash
+giggacode acp
+```
+
+This command starts an ACP server that communicates via stdin/stdout using nd-JSON.
+
+#### Flags
+
+| Flag                                        | Description                                |
+| ------------------------------------------- | ------------------------------------------ |
+| <nobr><code>{"--cwd"}</code></nobr>         | Working directory                          |
+| <nobr><code>{"--port"}</code></nobr>        | Port to listen on                          |
+| <nobr><code>{"--hostname"}</code></nobr>    | Hostname to listen on                      |
+| <nobr><code>{"--mdns"}</code></nobr>        | Enable mDNS discovery                      |
+| <nobr><code>{"--mdns-domain"}</code></nobr> | Custom mDNS domain name                    |
+| <nobr><code>{"--cors"}</code></nobr>        | Additional browser origin(s) to allow CORS |
+
+---
+
+### plugin
+
+Install a plugin and update your config.
+
+```bash
+giggacode plugin <module>
+```
+
+Or use the alias.
+
+```bash
+giggacode plug <module>
+```
+
+#### Flags
+
+| Flag                                   | Short | Description                     |
+| -------------------------------------- | ----- | ------------------------------- |
+| <nobr><code>{"--global"}</code></nobr> | `-g`  | Install in global config        |
+| <nobr><code>{"--force"}</code></nobr>  | `-f`  | Replace existing plugin version |
+
+---
+
+### pr
+
+Fetch and checkout a GitHub PR branch, then run GiggaCode.
+
+```bash
+giggacode pr <number>
+```
+
+---
+
+### db
+
+Database tools.
+
+```bash
+giggacode db [query]
+```
+
+#### Flags
+
+| Flag                                   | Description                    |
+| -------------------------------------- | ------------------------------ |
+| <nobr><code>{"--format"}</code></nobr> | Output format: `json` or `tsv` |
+
+---
+
+#### path
+
+Print the database path.
+
+```bash
+giggacode db path
+```
+
+---
+
+### debug
+
+Debugging and troubleshooting tools.
+
+```bash
+giggacode debug [command]
+```
+
+---
+
+#### agent
+
+Show a loaded agent's configuration. Use `giggacode agent list` to list all agents.
+
+```bash
+giggacode debug agent build
+```
+
+---
+
+#### config
+
+Show the resolved configuration.
+
+```bash
+giggacode debug config
+```
+
+---
+
+#### paths
+
+Show global paths (data, config, cache, state).
+
+```bash
+giggacode debug paths
+```
+
+This prints all global paths. To print the database path, use:
+
+```bash
+giggacode db path
+```
+
+---
+
+#### Other debug commands
+
+| Command                                     | Description                                              |
+| ------------------------------------------- | -------------------------------------------------------- |
+| `giggacode debug info`                       | Show the version, OS, terminal, and configured plugins   |
+| `giggacode debug skill`                      | List available skills                                    |
+| `giggacode debug scrap`                      | List known projects                                      |
+| `giggacode debug file list <path>`           | List files in a directory                                |
+| `giggacode debug file read <path>`           | Read a file as JSON with base64-encoded content          |
+| `giggacode debug file search <query>`        | Search file paths                                        |
+| `giggacode debug rg files`                   | List files using ripgrep; accepts `--glob` and `--limit` |
+| `giggacode debug rg search <pattern>`        | Search file contents; accepts `--glob` and `--limit`     |
+| `giggacode debug lsp diagnostics <file>`     | Get LSP diagnostics for a file                           |
+| `giggacode debug lsp symbols <query>`        | Search workspace symbols                                 |
+| `giggacode debug lsp document-symbols <uri>` | Get symbols from a document                              |
+| `giggacode debug snapshot track`             | Track the current snapshot state                         |
+| `giggacode debug snapshot patch <hash>`      | Show changed files for a snapshot hash                   |
+| `giggacode debug snapshot diff <hash>`       | Show the diff for a snapshot hash                        |
+| `giggacode debug startup`                    | Print startup timing                                     |
+
+---
+
+### uninstall
+
+Uninstall GiggaCode and remove all related files.
+
+```bash
+giggacode uninstall
+```
+
+#### Flags
+
+| Flag                                        | Short | Description                                 |
+| ------------------------------------------- | ----- | ------------------------------------------- |
+| <nobr><code>{"--keep-config"}</code></nobr> | `-c`  | Keep configuration files                    |
+| <nobr><code>{"--keep-data"}</code></nobr>   | `-d`  | Keep session data and snapshots             |
+| <nobr><code>{"--dry-run"}</code></nobr>     |       | Show what would be removed without removing |
+| <nobr><code>{"--force"}</code></nobr>       | `-f`  | Skip confirmation prompts                   |
+
+---
+
+### upgrade
+
+Updates giggacode to the latest version or a specific version.
+
+```bash
+giggacode upgrade [target]
+```
+
+To upgrade to the latest version.
+
+```bash
+giggacode upgrade
+```
+
+To upgrade to a specific version.
+
+```bash
+giggacode upgrade v0.1.48
+```
+
+To upgrade to GiggaCode 2 and remove GiggaCode 1:
+
+```bash
+giggacode upgrade --major
+```
+
+#### Flags
+
+| Flag                                   | Short | Description                                                       |
+| -------------------------------------- | ----- | ----------------------------------------------------------------- |
+| <nobr><code>{"--method"}</code></nobr> | `-m`  | The installation method that was used; curl, npm, pnpm, bun, brew |
+| <nobr><code>{"--major"}</code></nobr>  |       | Upgrade to GiggaCode 2 and remove GiggaCode 1                       |
+
+---
+
+## Global Flags
+
+The giggacode CLI takes the following global flags.
+
+| Flag                                       | Short | Description                          |
+| ------------------------------------------ | ----- | ------------------------------------ |
+| <nobr><code>{"--help"}</code></nobr>       | `-h`  | Display help                         |
+| <nobr><code>{"--version"}</code></nobr>    | `-v`  | Print version number                 |
+| <nobr><code>{"--print-logs"}</code></nobr> |       | Print logs to stderr                 |
+| <nobr><code>{"--log-level"}</code></nobr>  |       | Log level (DEBUG, INFO, WARN, ERROR) |
+| <nobr><code>{"--pure"}</code></nobr>       |       | Run without external plugins         |
+
+---
+
+## Environment variables
+
+GiggaCode can be configured using environment variables.
+
+| Variable                              | Type    | Description                                                                  |
+| ------------------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `GIGGACODE_GIT_BASH_PATH`              | string  | Path to Git Bash executable on Windows                                       |
+| `GIGGACODE_CONFIG`                     | string  | Path to config file                                                          |
+| `GIGGACODE_TUI_CONFIG`                 | string  | Path to TUI config file                                                      |
+| `GIGGACODE_CONFIG_DIR`                 | string  | Path to config directory                                                     |
+| `GIGGACODE_CONFIG_CONTENT`             | string  | Inline json config content                                                   |
+| `GIGGACODE_DISABLE_AUTOUPDATE`         | boolean | Disable automatic update checks                                              |
+| `GIGGACODE_DISABLE_PRUNE`              | boolean | Disable pruning of old data                                                  |
+| `GIGGACODE_DISABLE_TERMINAL_TITLE`     | boolean | Disable automatic terminal title updates                                     |
+| `GIGGACODE_PERMISSION`                 | string  | Inlined json permissions config                                              |
+| `GIGGACODE_DISABLE_DEFAULT_PLUGINS`    | boolean | Disable default plugins                                                      |
+| `GIGGACODE_DISABLE_LSP_DOWNLOAD`       | boolean | Disable automatic LSP server downloads                                       |
+| `GIGGACODE_ENABLE_EXPERIMENTAL_MODELS` | boolean | Enable experimental models                                                   |
+| `GIGGACODE_DISABLE_AUTOCOMPACT`        | boolean | Disable automatic context compaction                                         |
+| `GIGGACODE_DISABLE_CLAUDE_CODE`        | boolean | Disable reading from `.claude` (prompt + skills)                             |
+| `GIGGACODE_DISABLE_CLAUDE_CODE_PROMPT` | boolean | Disable reading `~/.claude/CLAUDE.md`                                        |
+| `GIGGACODE_DISABLE_CLAUDE_CODE_SKILLS` | boolean | Disable loading `.claude/skills`                                             |
+| `GIGGACODE_DISABLE_MODELS_FETCH`       | boolean | Disable fetching models from remote sources                                  |
+| `GIGGACODE_DISABLE_MOUSE`              | boolean | Disable mouse capture in the TUI                                             |
+| `GIGGACODE_FAKE_VCS`                   | string  | Fake VCS provider for testing purposes                                       |
+| `GIGGACODE_CLIENT`                     | string  | Client identifier (defaults to `cli`)                                        |
+| `GIGGACODE_ENABLE_EXA`                 | boolean | Enable Exa web search tools                                                  |
+| `GIGGACODE_ENABLE_PARALLEL`            | boolean | Enable Parallel web search tools                                             |
+| `GIGGACODE_SERVER_PASSWORD`            | string  | Enable basic auth for `serve`/`web`                                          |
+| `GIGGACODE_SERVER_USERNAME`            | string  | Override basic auth username (default `giggacode`)                            |
+| `GIGGACODE_MODELS_URL`                 | string  | Custom URL for fetching models configuration                                 |
+| `GIGGACODE_MODELS_PATH`                | string  | Load the model catalog from a local JSON file                                |
+| `GIGGACODE_DB`                         | string  | Database path; relative paths resolve under the data directory               |
+| `GIGGACODE_PURE`                       | boolean | Run without external plugins, like `--pure`                                  |
+| `GIGGACODE_DISABLE_PROJECT_CONFIG`     | boolean | Disable project configuration and project instruction files                  |
+| `GIGGACODE_DISABLE_EXTERNAL_SKILLS`    | boolean | Disable skill discovery in `.claude` and `.agents` directories               |
+| `GIGGACODE_DISABLE_EMBEDDED_WEB_UI`    | boolean | Disable the bundled web UI and use the remote UI fallback                    |
+| `GIGGACODE_DISABLE_FFF`                | boolean | Use ripgrep instead of the native file finder; enabled by default on Windows |
+| `GIGGACODE_ENABLE_QUESTION_TOOL`       | boolean | Enable the question tool for clients other than the CLI, app, and desktop    |
+| `GIGGACODE_ALWAYS_NOTIFY_UPDATE`       | boolean | Show update notifications even without a newer version                       |
+| `GIGGACODE_SHOW_TTFD`                  | boolean | Show time-to-first-delta timing                                              |
+| `GIGGACODE_LOG_LEVEL`                  | string  | Log level: `DEBUG`, `INFO`, `WARN`, or `ERROR`                               |
+| `GIGGACODE_PRINT_LOGS`                 | string  | Set to `1` to also print logs to stderr                                      |
+| `GIGGACODE_AUTO_HEAP_SNAPSHOT`         | boolean | Capture a heap snapshot when memory usage exceeds 2 GiB                      |
+
+---
+
+### Experimental
+
+These environment variables enable experimental features that may change or be removed.
+
+| Variable                                        | Type    | Description                             |
+| ----------------------------------------------- | ------- | --------------------------------------- |
+| `GIGGACODE_EXPERIMENTAL`                         | boolean | Enable the experimental umbrella flag   |
+| `GIGGACODE_EXPERIMENTAL_ICON_DISCOVERY`          | boolean | Enable icon discovery                   |
+| `GIGGACODE_EXPERIMENTAL_DISABLE_COPY_ON_SELECT`  | boolean | Disable copy on select in TUI           |
+| `GIGGACODE_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS` | number  | Default timeout for bash commands in ms |
+| `GIGGACODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX`        | number  | Max output tokens for LLM responses     |
+| `GIGGACODE_EXPERIMENTAL_FILEWATCHER`             | boolean | Enable file watcher for entire dir      |
+| `GIGGACODE_EXPERIMENTAL_OXFMT`                   | boolean | Enable oxfmt formatter                  |
+| `GIGGACODE_EXPERIMENTAL_LSP_TOOL`                | boolean | Enable experimental LSP tool            |
+| `GIGGACODE_EXPERIMENTAL_DISABLE_FILEWATCHER`     | boolean | Disable file watcher                    |
+| `GIGGACODE_EXPERIMENTAL_EXA`                     | boolean | Enable experimental Exa features        |
+| `GIGGACODE_EXPERIMENTAL_LSP_TY`                  | boolean | Enable TY LSP for python files          |
+| `GIGGACODE_EXPERIMENTAL_CODE_MODE`               | boolean | Enable code-mode tool execution         |
+| `GIGGACODE_EXPERIMENTAL_WEBSOCKETS`              | boolean | Use WebSockets for OpenAI requests      |
+| `GIGGACODE_EXPERIMENTAL_PLAN_MODE`               | boolean | Enable plan mode                        |
+| `GIGGACODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS`    | boolean | Enable background subagent tasks        |
+| `GIGGACODE_EXPERIMENTAL_EVENT_SYSTEM`            | boolean | Enable experimental event system        |
+| `GIGGACODE_EXPERIMENTAL_NATIVE_LLM`              | boolean | Enable native LLM request path          |
+| `GIGGACODE_EXPERIMENTAL_PARALLEL`                | boolean | Enable parallel web search execution    |
+| `GIGGACODE_EXPERIMENTAL_WORKSPACES`              | boolean | Enable workspace support                |

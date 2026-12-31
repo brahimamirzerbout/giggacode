@@ -1,0 +1,20 @@
+[package]
+name = "giggacode-feature-cold-pack"
+version = "0.0.1"
+description = "Incremental cooldown cold-chunk transcript packing, eligibility inspector, and near-top unpack state machines for GiggaCode (Rune)"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# Export-time cold-pack attribution and live timing (`ColdPackTiming`, `IneligibleReason::ParkedServer`, `ColdPackInspector::{capture, timing, classify_active}`, `Driver::timing`) used when `giggacode-desktop` enables `perf-monitor`.
+perf-monitor = []
+
+[dependencies]
+giggacode-kit = { path = "../../crates/giggacode-kit" }
+rune.workspace = true
+rustc-hash.workspace = true
+session-view = { path = "../../crates/session-view" }
+
+[lints]
+workspace = true

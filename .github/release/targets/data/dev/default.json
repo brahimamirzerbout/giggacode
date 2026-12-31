@@ -1,0 +1,39 @@
+{
+  "name": "giggacode-data-dev",
+  "compatibilityDate": "2026-07-25",
+  "compatibilityFlags": ["nodejs_compat"],
+  "triggers": [
+    { "type": "fetch", "pattern": "dev.giggacode.ai/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/en/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/zh/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/zht/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/ko/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/de/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/es/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/fr/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/it/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/da/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/ja/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/pl/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/ru/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/uk/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/ar/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/no/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/br/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/th/data*", "zone": "dev.giggacode.ai" },
+    { "type": "fetch", "pattern": "dev.giggacode.ai/tr/data*", "zone": "dev.giggacode.ai" }
+  ],
+  "observability": { "enabled": true },
+  "workersDev": false,
+  "previewUrls": false,
+  "env": {
+    "ASSETS": { "type": "assets" },
+    "OG_WORKER": { "type": "worker", "worker": "giggacode-data-og-dev" },
+    "STAGE": { "type": "text", "value": "dev" },
+    "PUBLIC_URL": { "type": "text", "value": "https://dev.giggacode.ai/data" },
+    "DATA_DATABASE_HOST": { "type": "secret" },
+    "DATA_DATABASE_USERNAME": { "type": "secret" },
+    "DATA_DATABASE_PASSWORD": { "type": "secret" }
+  },
+  "manifest": { "type": "partial", "mainModule": "index.mjs", "modules": {} }
+}

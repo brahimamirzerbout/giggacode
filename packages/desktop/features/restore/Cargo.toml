@@ -1,0 +1,23 @@
+[package]
+name = "giggacode-feature-restore"
+version = "0.0.1"
+description = "Window state restoration, composer drafts, blob attachments, timeline places, boot previews, offline transcript copies, and draft undo persistence for GiggaCode (Rune)"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-kit = { path = "../../crates/giggacode-kit" }
+giggacode-runtime = { path = "../../crates/giggacode-runtime" }
+giggacode-servers = { path = "../../crates/giggacode-servers" }
+giggacode-storage = { path = "../../crates/giggacode-storage" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+rustc-hash.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

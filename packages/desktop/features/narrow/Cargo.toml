@@ -1,0 +1,21 @@
+[package]
+name = "giggacode-feature-narrow"
+version = "0.0.1"
+description = "Narrow-window (<768px) layout mode, view switcher, tabs drawer, More drawer, and draggable sheets for GiggaCode (Rune)"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+harness-log = { path = "../../crates/harness-log" }
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-runtime = { path = "../../crates/giggacode-runtime" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-theme-opencode.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

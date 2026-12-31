@@ -1,0 +1,22 @@
+[package]
+name = "giggacode-feature-review"
+version = "0.0.1"
+description = "Review changes engine, untracked folder loader, narrow Changes view, and shared file-panel chrome for GiggaCode (Rune)"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+giggacode-code-view = { path = "../../crates/giggacode-code-view" }
+giggacode-i18n = { path = "../../crates/giggacode-i18n" }
+giggacode-kernel = { path = "../../crates/giggacode-kernel" }
+giggacode-kit = { path = "../../crates/giggacode-kit" }
+giggacode-search = { path = "../../crates/giggacode-search" }
+giggacode-ui = { path = "../../crates/giggacode-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-theme-opencode.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

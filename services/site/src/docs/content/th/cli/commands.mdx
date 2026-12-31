@@ -1,0 +1,633 @@
+---
+title: "คำสั่ง CLI"
+description: "เอกสารอ้างอิงสำหรับบรรทัดคำสั่ง giggacode"
+---
+
+ทุกคำสั่งรับ `--help` สำหรับรายการแฟล็กทั้งหมด เช่น `giggacode run --help` คำสั่งที่ใช้เซิร์ฟเวอร์บางคำสั่งรับ `--standalone` เพื่อรันเซิร์ฟเวอร์ส่วนตัว หรือ `--server <url>` เพื่อกำหนดเซิร์ฟเวอร์ที่ระบุ ตรวจความช่วยเหลือของคำสั่งสำหรับแฟล็กที่รองรับ
+
+## run
+
+ส่งข้อความและพิมพ์การตอบกลับโดยไม่เปิดอินเทอร์เฟซแบบอินเทอร์แอกทีฟ
+
+```bash
+$ giggacode run "Explain this repository"
+```
+
+### CI
+
+ใน CI ให้ส่งคีย์ API ของผู้ให้บริการเป็นความลับและใช้โหมด standalone เพื่อให้เซิร์ฟเวอร์ส่วนตัวได้รับคีย์ ตัวอย่างเช่น งาน GitHub Actions นี้รีวิวรีโพที่เช็กเอาต์
+
+```yaml
+name: GiggaCode review
+on: [pull_request]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global @giggacode/cli
+      - run: giggacode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository for correctness and summarize any issues."
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+```
+
+เลือกโมเดล
+
+```bash
+$ giggacode run --model anthropic/claude-sonnet-5-5 "Refactor parseToken"
+```
+
+ทำเซสชันล่าสุดต่อ
+
+```bash
+$ giggacode run --continue "Now handle the expired case"
+```
+
+ส่งออก JSON หนึ่งรายการต่อบรรทัดสำหรับใช้ในสคริปต์
+
+```bash
+$ giggacode run --format json "List the TODO comments"
+```
+
+แนบไฟล์กับข้อความ
+
+```bash
+$ giggacode run --file src/server.ts --file src/client.ts "Review these for bugs"
+```
+
+รันด้วยเอเจนต์ที่ระบุ
+
+```bash
+$ giggacode run --agent build "Fix the failing test"
+```
+
+ทำเซสชันที่ระบุต่อ
+
+```bash
+$ giggacode run --session ses_4f2a1c "Check edge cases"
+```
+
+อนุมัติสิทธิ์ที่ไม่ถูกปฏิเสธอย่างชัดเจนโดยอัตโนมัติ
+
+```bash
+$ giggacode run --auto "Fix the failing test"
+```
+
+สร้างเซสชันในสถานะเก็บถาวร เพื่อไม่ให้เซสชันที่รันจากสคริปต์หรือ CI ปรากฏในรายการเซสชันและอินบ็อกซ์ เซสชันยังอยู่และแสดงใน `giggacode session list` คุณเปิดได้ด้วย ID
+
+```bash
+$ giggacode run --archived "Review this diff"
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode run --help
+```
+
+## mini
+
+เริ่มอินเทอร์เฟซแบบอินเทอร์แอกทีฟขั้นต่ำแทน TUI เต็มหน้าจอ
+
+```bash
+$ giggacode mini
+```
+
+ทำเซสชันล่าสุดต่อ
+
+```bash
+$ giggacode mini --continue
+```
+
+เริ่มด้วยโมเดลและพรอมต์เริ่มต้น
+
+```bash
+$ giggacode mini --model anthropic/claude-sonnet-5-5 --prompt "Summarize this repository"
+```
+
+ทำเซสชันที่ระบุต่อ
+
+```bash
+$ giggacode mini --session ses_4f2a1c
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode mini --help
+```
+
+## session
+
+จัดการเซสชัน
+
+```bash
+$ giggacode session list
+```
+
+จำกัดรายการและพิมพ์ JSON
+
+```bash
+$ giggacode session list --max-count 20 --format json
+```
+
+ลบเซสชันและเซสชันลูก
+
+```bash
+$ giggacode session delete ses_9c1b08
+```
+
+ส่งออกข้อมูลเซสชันเป็น JSON
+
+```bash
+$ giggacode session export ses_4f2a1c
+```
+
+ปิดข้อมูลบทสนทนาและไฟล์ที่ละเอียดอ่อนเมื่อส่งออก
+
+```bash
+$ giggacode session export ses_4f2a1c --sanitize
+```
+
+นำเข้าข้อมูลเซสชันจากไฟล์ JSON หรือ URL
+
+```bash
+$ giggacode session import session.json
+```
+
+นำเข้าไปยังไดเรกทอรีที่ระบุ
+
+```bash
+$ giggacode session import session.json --directory ~/code/project
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode session --help
+```
+
+## auth
+
+จัดการผู้ให้บริการ AI และข้อมูลรับรอง
+
+```bash
+$ giggacode auth list
+```
+
+แสดงเป็น JSON
+
+```bash
+$ giggacode auth list --format json
+```
+
+ลงชื่อเข้าใช้ผู้ให้บริการ
+
+```bash
+$ giggacode auth login anthropic
+```
+
+ลงชื่อเข้าใช้ด้วยวิธีตรวจสอบสิทธิ์ที่ระบุ
+
+```bash
+$ giggacode auth login anthropic --method key
+```
+
+ลงชื่อออกจากบัญชีที่บันทึกไว้
+
+```bash
+$ giggacode auth logout anthropic work
+```
+
+สลับบัญชีที่ใช้งานสำหรับการเชื่อมต่อ
+
+```bash
+$ giggacode auth switch anthropic work
+```
+
+ส่งออกข้อมูลรับรองที่บันทึกไว้และนำเข้าบนเครื่องอื่น ไฟล์มีความลับ
+
+```bash
+$ giggacode auth export anthropic > credentials.json
+$ giggacode auth import credentials.json
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode auth --help
+```
+
+## models
+
+แสดงโมเดลที่ใช้ได้ทั้งหมด
+
+```bash
+$ giggacode models
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode models --help
+```
+
+## mcp
+
+จัดการเซิร์ฟเวอร์ MCP (Model Context Protocol)
+
+```bash
+$ giggacode mcp list
+```
+
+เพิ่มเซิร์ฟเวอร์ระยะไกล
+
+```bash
+$ giggacode mcp add context7 --url https://mcp.context7.com/mcp
+```
+
+เพิ่มเซิร์ฟเวอร์ในเครื่องในการกำหนดค่าส่วนกลาง
+
+```bash
+$ giggacode mcp add everything --global -- npx -y @modelcontextprotocol/server-everything
+```
+
+เพิ่มเซิร์ฟเวอร์ในเครื่องพร้อมตัวแปรสภาพแวดล้อม
+
+```bash
+$ giggacode mcp add everything --env LOG_LEVEL=debug -- npx -y @modelcontextprotocol/server-everything
+```
+
+เพิ่มเซิร์ฟเวอร์ระยะไกลพร้อมเฮดเดอร์
+
+```bash
+$ giggacode mcp add context7 --url https://mcp.context7.com/mcp --header CONTEXT7_API_KEY=secret
+```
+
+ตรวจสอบสิทธิ์กับเซิร์ฟเวอร์ระยะไกลที่รองรับ OAuth
+
+```bash
+$ giggacode mcp auth sentry
+```
+
+ลบข้อมูลรับรอง OAuth ที่เก็บไว้ของเซิร์ฟเวอร์
+
+```bash
+$ giggacode mcp logout sentry
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode mcp --help
+```
+
+## plugin
+
+จัดการปลั๊กอิน
+
+```bash
+$ giggacode plugin list
+```
+
+รวมปลั๊กอินเซิร์ฟเวอร์ในตัว
+
+```bash
+$ giggacode plugin list --builtin
+```
+
+ติดตั้งปลั๊กอินและเพิ่มในการกำหนดค่าส่วนกลาง
+
+```bash
+$ giggacode plugin add @example/giggacode-tui
+```
+
+ตรวจหาการอัปเดตของปลั๊กอินแพ็กเกจ
+
+```bash
+$ giggacode plugin check
+```
+
+อัปเดตปลั๊กอินแพ็กเกจ
+
+```bash
+$ giggacode plugin update
+```
+
+นำปลั๊กอินออกจากการกำหนดค่าส่วนกลาง
+
+```bash
+$ giggacode plugin remove @example/giggacode-tui
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode plugin --help
+```
+
+## stats
+
+แสดงสถิติการใช้งานที่แชร์ได้
+
+```bash
+$ giggacode stats
+```
+
+แสดง 7 วันล่าสุด
+
+```bash
+$ giggacode stats --days 7
+```
+
+แสดงการใช้โมเดล
+
+```bash
+$ giggacode stats --models
+```
+
+แสดงรายละเอียดค่าใช้จ่ายและจำนวนโทเคน
+
+```bash
+$ giggacode stats --cost
+```
+
+พิมพ์ JSON แทนรายงาน
+
+```bash
+$ giggacode stats --json
+```
+
+แสดงเฉพาะโปรเจกต์ปัจจุบัน
+
+```bash
+$ giggacode stats --project .
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode stats --help
+```
+
+## serve
+
+เริ่ม API และเซิร์ฟเวอร์เว็บ ดู[เว็บ](/cli/web)
+
+```bash
+$ giggacode serve
+```
+
+ผูกกับทุกอินเทอร์เฟซบนพอร์ตคงที่
+
+```bash
+$ giggacode serve --hostname 0.0.0.0 --port 4096
+```
+
+อนุญาตไคลเอนต์เบราว์เซอร์จากต้นทางอื่น
+
+```bash
+$ giggacode serve --cors https://app.example.com
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode serve --help
+```
+
+## pair
+
+พิมพ์ลิงก์ใช้ครั้งเดียว พร้อม QR โค้ดของลิงก์แรก ซึ่งลงชื่อเข้าใช้เบราว์เซอร์หรือ
+แอปกับเซิร์ฟเวอร์ ลิงก์หมดอายุหลัง 5 นาทีและใช้ได้ครั้งเดียว
+
+```bash
+$ giggacode pair
+```
+
+ใช้ URL ภายนอกในลิงก์
+
+```bash
+$ giggacode pair --url https://dev.example.com
+```
+
+จับคู่จากทุกที่ผ่านที่อยู่ระยะไกลของ OpenTunnel ซึ่งเปิดเผย
+เซิร์ฟเวอร์สู่อินเทอร์เน็ต ครั้งแรกที่เปิดการเข้าถึงระยะไกลจึงอธิบายเรื่องนี้และขอให้คุณยอมรับ ดู[การเข้าถึงระยะไกล](/cli/web#remote-access)
+
+```bash
+$ giggacode pair --remote
+```
+
+ยอมรับโดยไม่ถาม เช่นในสคริปต์ที่ไม่มีเทอร์มินัล
+
+```bash
+$ giggacode pair --remote --yes
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode pair --help
+```
+
+## service
+
+จัดการเซิร์ฟเวอร์เบื้องหลัง ดู[เว็บ](/cli/web)
+
+```bash
+$ giggacode service start
+```
+
+รีสตาร์ต
+
+```bash
+$ giggacode service restart
+```
+
+แสดงสถานะ
+
+```bash
+$ giggacode service status
+```
+
+หยุด
+
+```bash
+$ giggacode service stop
+```
+
+อ่านการตั้งค่า
+
+```bash
+$ giggacode service get hostname
+```
+
+ตั้งค่า
+
+```bash
+$ giggacode service set hostname 0.0.0.0
+```
+
+อนุญาตต้นทาง CORS เพิ่มเติม
+
+```bash
+$ giggacode service set cors https://app.example.com
+```
+
+ส่งตัวแปรสภาพแวดล้อมให้โปรเซสเซิร์ฟเวอร์
+
+```bash
+$ giggacode service set env GIGGACODE_LOG_LEVEL DEBUG
+```
+
+รีเซ็ตการตั้งค่าเป็นค่าเริ่มต้น
+
+```bash
+$ giggacode service unset hostname
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode service --help
+```
+
+## reload
+
+โหลดการกำหนดค่าใหม่โดยไม่รีสตาร์ตเซิร์ฟเวอร์ เซสชันที่กำลังทำงานจะใช้บริการที่โหลดใหม่เมื่อเข้าสู่ขั้นถัดไป
+
+```bash
+$ giggacode reload
+```
+
+## api
+
+ส่งคำขอไปยังเซิร์ฟเวอร์ที่ทำงานอยู่
+
+```bash
+$ giggacode api GET /api/session
+```
+
+เรียก ID การดำเนินการพร้อมพารามิเตอร์คำค้น
+
+```bash
+$ giggacode api session.list --param limit=10
+```
+
+ส่งบอดี JSON
+
+```bash
+$ giggacode api session.create --data '{"title": "New session"}'
+```
+
+เพิ่มเฮดเดอร์คำขอ
+
+```bash
+$ giggacode api GET /api/session -H "accept: application/json"
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode api --help
+```
+
+## acp
+
+เริ่มเซิร์ฟเวอร์ Agent Client Protocol ผ่าน stdin และ stdout สำหรับการเชื่อมต่ออีดิเตอร์ ทำงานจนไคลเอนต์ปิดการเชื่อมต่อ
+
+```bash
+$ giggacode acp
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode acp --help
+```
+
+## debug
+
+มีเครื่องมือดีบักและการแก้ปัญหา
+
+```bash
+$ giggacode debug agents
+```
+
+แสดงแหล่งการกำหนดค่า
+
+```bash
+$ giggacode debug config
+```
+
+เขียนสแนปช็อตฮีปของเซิร์ฟเวอร์เบื้องหลังที่ทำงานอยู่และพิมพ์พาธ
+
+```bash
+$ giggacode debug heap-dump
+```
+
+เขียนสแนปช็อตลงไดเรกทอรีที่คุณเลือก
+
+```bash
+$ giggacode debug heap-dump --directory ./snapshots
+```
+
+แสดงพาธส่วนกลาง
+
+```bash
+$ giggacode debug paths
+```
+
+พิมพ์พาธเดียว
+
+```bash
+$ giggacode debug paths db
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode debug --help
+```
+
+## upgrade
+
+อัปเกรด GiggaCode เป็นเวอร์ชันล่าสุดหรือเวอร์ชันที่ระบุ ชื่อแทน: `update`
+
+```bash
+$ giggacode upgrade
+```
+
+อัปเกรดเป็นเวอร์ชันที่ระบุด้วยตัวจัดการแพ็กเกจที่ระบุ
+
+```bash
+$ giggacode upgrade 2.0.21 --method bun
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode upgrade --help
+```
+
+## uninstall
+
+หยุดบริการเบื้องหลัง ลบแคชส่วนกลาง และถอนการติดตั้ง GiggaCode ข้อมูลเซสชัน การกำหนดค่า และ
+สถานะไม่ถูกลบ
+
+```bash
+$ giggacode uninstall
+```
+
+ดูตัวอย่างสิ่งที่จะถูกลบ
+
+```bash
+$ giggacode uninstall --dry-run
+```
+
+ดูคำสั่งย่อยและแฟล็กทั้งหมด
+
+```bash
+$ giggacode uninstall --help
+```

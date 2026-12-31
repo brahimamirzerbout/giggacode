@@ -1,0 +1,171 @@
+---
+title: "Eklentiler"
+description: "npm paketlerini veya yerel eklenti dizinlerini giggacode.json içinde GiggaCode'a ekleyin ve eklentileri kimlik ya da joker karakterle etkinleştirin veya devre dışı bırakın."
+---
+
+Yayımlanmış, sürümü belirtilmiş veya namespace altında yayımlanmış paketleri ya da yerel eklenti dizinlerini `giggacode.json(c)` dosyasına ekleyin.
+
+## Yapılandırma
+
+```jsonc title="giggacode.jsonc"
+{
+  "$schema": "https://giggacode.ai/config.json",
+  "plugins": [
+    "giggacode-acme-plugin",
+    "giggacode-acme-plugin@1.2.0",
+    "@acme/giggacode-plugin",
+    "./plugins/local",
+    "../shared/plugin",
+    "/absolute/path/plugin",
+    "file:///home/me/plugins/local",
+    {
+      "package": "@acme/giggacode-plugin",
+      "options": {
+        "agent": "reviewer",
+        "strict": true,
+      },
+    },
+  ],
+}
+```
+
+Göreli yollar girdiyi içeren yapılandırma dosyasından çözümlenir.
+
+Yapılandırılmış yerel yollar dizin olmalıdır. Tek bir dosyaya işaret eden yol atlanır. GiggaCode'un bir dizindeki her
+parçayı nasıl bulduğu için [Yükleme](/build/plugins#load) bölümüne bakın.
+
+Geçerli yapılandırma dosyalarındaki eklenti dizileri birbirinin yerine geçmek yerine en düşükten en yüksek önceliğe
+uygulanır.
+
+```text
+~/.config/giggacode/giggacode.jsonc
+./giggacode.jsonc
+./.giggacode/giggacode.jsonc
+```
+
+## Keşif
+
+GiggaCode ayrıca keşfedilen her `.giggacode/plugins/` dizininden doğrudan `.ts` ve `.js` dosyalarını ve hemen altındaki
+eklenti paketi dizinlerini yükler.
+
+```text
+.giggacode/
+└── plugins/
+    ├── concise.ts
+    ├── reviewer.js
+    └── acme-package/
+```
+
+Genel eklentiler GiggaCode yapılandırma dizini altında aynı keşif düzenini kullanır.
+
+```text
+~/.config/giggacode/plugins/
+```
+
+Proje kökündeki `giggacode.json(c)` yanındaki bir `plugins/` dizini otomatik olarak keşfedilmez; eklenti dizinlerini açıkça
+yapılandırın veya dizini `.giggacode/` altına taşıyın.
+
+```jsonc title="giggacode.jsonc"
+{
+  "plugins": ["./plugins/local"]
+}
+```
+
+## Denetim
+
+Eklenti girdileri sırayla işlenir. Devre dışı bırakmak için bir kimliğin veya joker karakterin başına `-` ekleyin, her
+eklenti için `*` ve bir kimlik önekiyle eşleştirmek için `.*` kullanın. Sonraki bir kimlik bir eklentiyi yeniden etkinleştirir.
+
+```jsonc title="giggacode.jsonc"
+{
+  "plugins": ["*", "-opencode.provider.*", "giggacode.provider.openai", "-acme.reviewer"]
+}
+```
+
+Yeni fork'lara eklenen bildirimi devre dışı bırakmak için `plugins` içine `"-opencode.fork-notice"` ekleyin.
+
+İki yerleşik eklenti, bir deponun [politika](/policies) yaptırımını kapatamaması için kaldırma işlemlerini yok sayar:
+`giggacode.config.policy` ve kuruluş politikasını ileten Console bağlantısı `giggacode.provider.giggacode`.
+
+## Yönetim
+
+Genel paket eklentilerini CLI ile kurun, listeleyin, denetleyin, güncelleyin veya kaldırın.
+
+```sh
+giggacode plugin add giggacode-acme-plugin@1.2.0
+giggacode plugin list
+giggacode plugin list --builtin
+giggacode plugin check
+giggacode plugin update
+giggacode plugin update giggacode-acme-plugin
+giggacode plugin remove giggacode-acme-plugin@1.2.0
+```
+
+`plugin check` sunucu, yalnızca GUI ve yalnızca TUI paket eklentilerini güncellemeler için denetler. `plugin update` eski
+kalmış her paketi günceller; yalnızca o paketi denetlemek veya güncellemek için yapılandırılmış bir paket hedefi iletin.
+Yerel eklentiler ve tam paket revizyonları atlanır.
+
+Bir paket, neyi izleyeceğini belirttiğinde kendini günceller: `name@latest`, `name@^1.2.0`, `name@~1.2.0`, `name@1.x` veya
+`name@>=1.2.0 <2` gibi bir sürüm aralığı, `github:acme/plugin#main` gibi bir Git dalı ya da bir Git `semver:` aralığı.
+GiggaCode bunu başlangıçta ve her 24 saatte bir denetler, daha yeni bir sürüm kurar ve yeniden yükler. Bir aralık yalnızca
+içindeki sürümlere geçer. Yeni sürüm yüklenemezse önceki sürüm çalışmaya devam eder ve kurulu kalır.
+
+Sürüm belirtilmeden yalnızca paket adı (`name`) veya depo (`github:acme/plugin`) verilirse kurulan sürüm değişmez.
+`name@next` gibi diğer npm etiketleri ve Git etiketleri için de aynı kural geçerlidir. `plugin check` yine de güncellemelerini bildirir ve `plugin update` onları kurar. Tam sürümler ve
+commit hash'leri sabitlenmiştir.
+
+Paket kurulumu sürüm, etiket veya aralık içeren npm adlarını ve npm uyumlu Git paket belirtimlerini kabul eder. Git
+depoları barındırılan kısayolları, HTTPS veya SSH'yi kullanabilir; mevcut Git kimlik bilgilerinizle erişilebilen özel
+depolar dahil.
+
+```sh
+giggacode plugin add @acme/giggacode-plugin@latest
+giggacode plugin add github:acme/giggacode-plugin
+giggacode plugin add git+ssh://git@github.com/acme/giggacode-plugin.git#main
+giggacode plugin add 'github:acme/plugins#main::path:packages/giggacode-plugin'
+```
+
+Dallar, etiketler, tam commit hash'leri ve npm'in `::path:` depo alt dizini seçicileri desteklenir. Yerel yolları doğrudan
+yapılandırın; `plugin add` tarball ve npm takma ad hedeflerini kabul etmez.
+
+## Yeniden yükleme
+
+İzlenen yapılandırma dizinlerindeki değişiklikler otomatik olarak yeniden yüklenir. Sunucu başlangıcı önbelleğe alınmış
+paket eklentilerini hemen yükler, eksik paketleri arka planda kurar ve sabitlenmemiş npm ve Git eklentilerini güncellemeler
+için denetler. Tam npm sürümleri ve tam Git commit hash'leri sabit kalır. İzlenmeyen yerel bağımlılıklardaki değişiklikler
+yine de GiggaCode'un yeniden başlatılmasını gerektirebilir.
+
+```sh
+touch .giggacode/plugins/concise/index.ts
+giggacode service restart
+```
+
+## Desktop
+
+`./gui-experimental` dışa aktaran bir eklenti GiggaCode Desktop'a paneller, komutlar veya ayarlar da ekler. Uygulama
+eklentileri kendi çalıştırdığı sunucudan yükler; bu nedenle eklentiyi her pencerede kullanmak için genel `giggacode.json(c)`
+dosyanızda yapılandırın.
+
+```jsonc title="~/.config/giggacode/giggacode.jsonc"
+{
+  "plugins": ["giggacode-acme-plugin"],
+}
+```
+
+**Settings > Extensions > Plugins** listesi, uygulamanın kendi sunucusu seçildiğinde eklentileri gösterir. Bir eklentinin
+anahtarı yalnızca masaüstü arayüzünü kapatır ve bir hata sonrasında **Reload** onu yeniden yükler. Eklentinin tamamını
+kapatmak için `plugins` içine `-` ve kimliğini ekleyin, örneğin `"-acme"`.
+
+## Terminal
+
+Yalnızca TUI eklentileri ayrıca yapılandırılır ve uzak bir sunucuya bağlanıldığında etkin kalır.
+
+```json title="cli.json"
+{
+  "plugins": ["giggacode-acme-cli"]
+}
+```
+
+<Card title="Build a plugin" href="/build/plugins">
+  Araçlar, kancalar, entegrasyonlar, komutlar, agent'lar ve diğer davranışları ekleyen eklentiler oluşturun.
+</Card>
