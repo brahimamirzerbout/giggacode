@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://giggacode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
   <a href="https://www.npmjs.com/package/@giggacode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@giggacode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/giggacode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/giggacode/release.yml?style=flat-square&branch=dev" /></a>
+  
 </p>
 
 <p align="center">
@@ -47,16 +47,15 @@
 
 ```bash
 # YOLO
-curl -fsSL https://giggacode.ai/v2/install | bash
+curl -fsSL (see main README: build from source) | bash
 
 # Package manageri
 npm i -g @giggacode/cli@latest      # ili bun/pnpm/yarn
-brew install anomalyco/tap/giggacode-v2 # macOS i Linux (preporučeno, uvijek ažurno)
+
 brew install giggacode              # macOS i Linux (zvanična brew formula, rjeđe se ažurira)
 sudo pacman -S giggacode            # Arch Linux (Stable)
 paru -S giggacode-beta              # Arch Linux (Latest from AUR)
 mise use -g giggacode               # Bilo koji OS
-nix run github:anomalyco/giggacode  # Nix
 ```
 
 > [!TIP]

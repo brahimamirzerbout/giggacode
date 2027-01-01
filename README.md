@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://giggacode.ai">
+  <a href="#readme-top">
     <picture>
       <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
       <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
@@ -9,9 +9,9 @@
 </p>
 <p align="center">The open source AI coding agent.</p>
 <p align="center">
-  <a href="https://giggacode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@giggacode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@giggacode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/giggacode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/giggacode/release.yml?style=flat-square&branch=dev" /></a>
+  <a href="https://github.com/brahimamirzerbout/giggacode/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-see%20LICENSE-blue?style=flat-square" /></a>
+  <a href="https://github.com/brahimamirzerbout/giggacode/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/brahimamirzerbout/giggacode?style=flat-square" /></a>
+  <a href="https://github.com/brahimamirzerbout/giggacode/actions/workflows/check.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/brahimamirzerbout/giggacode/check.yml?style=flat-square&branch=main" /></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![GiggaCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://giggacode.ai)
+> GiggaCode is an AI-powered coding agent: it runs agent sessions in your terminal, edits your code with tools you approve, and connects to the models you already pay for.
 
 ---
 
@@ -47,16 +47,17 @@
 
 ```bash
 # YOLO
-curl -fsSL https://giggacode.ai/v2/install | bash
+# no live installer yet — use the source build:
+git clone https://github.com/brahimamirzerbout/giggacode && cd giggacode && bun install && bun run --cwd packages/cli build
 
 # Package managers
 npm i -g @giggacode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/giggacode-v2 # macOS and Linux (recommended, always up to date)
+<!-- brew tap not set up yet — use the source or prebuilt binaries in releases -->
 brew install giggacode              # macOS and Linux (official brew formula, updated less)
 sudo pacman -S giggacode            # Arch Linux (Stable)
 paru -S giggacode-beta              # Arch Linux (Latest from AUR)
 mise use -g giggacode               # Any OS
-nix run github:anomalyco/giggacode  # Nix
+<!-- nix flake hosting not set up yet -->
 ```
 
 > [!TIP]
@@ -64,7 +65,7 @@ nix run github:anomalyco/giggacode  # Nix
 
 ### Desktop App (BETA)
 
-GiggaCode is also available as a desktop application. Download it from [giggacode.ai/download](https://giggacode.ai/download).
+GiggaCode is also available as a desktop application. Download it from this repository (build from source, see below).
 
 | Platform              | Download                           |
 | --------------------- | ---------------------------------- |
@@ -97,11 +98,11 @@ GiggaCode includes two built-in agents you can switch between with the `Tab` key
 Also included is a **general** subagent for complex searches and multistep tasks.
 This is used internally and can be invoked using `@general` in messages.
 
-Learn more about [agents](https://giggacode.ai/docs/agents).
+Learn more about agents in the docs directory.
 
 ### Documentation
 
-For more info on how to configure GiggaCode, [**head over to our docs**](https://giggacode.ai/docs).
+For more info on how to configure GiggaCode, the [docs directory](.giggacode).
 
 ### Contributing
 

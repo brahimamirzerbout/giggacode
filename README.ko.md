@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://giggacode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
   <a href="https://www.npmjs.com/package/@giggacode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@giggacode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/giggacode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/giggacode/release.yml?style=flat-square&branch=dev" /></a>
+  
 </p>
 
 <p align="center">
@@ -47,16 +47,15 @@
 
 ```bash
 # YOLO
-curl -fsSL https://giggacode.ai/v2/install | bash
+curl -fsSL (see main README: build from source) | bash
 
 # 패키지 매니저
 npm i -g @giggacode/cli@latest      # bun/pnpm/yarn 도 가능
-brew install anomalyco/tap/giggacode-v2 # macOS 및 Linux (권장, 항상 최신)
+
 brew install giggacode              # macOS 및 Linux (공식 brew formula, 업데이트 빈도 낮음)
 sudo pacman -S giggacode            # Arch Linux (Stable)
 paru -S giggacode-beta              # Arch Linux (Latest from AUR)
 mise use -g giggacode               # 어떤 OS든
-nix run github:anomalyco/giggacode  # Nix
 ```
 
 > [!TIP]
